@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | حسابي</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <section id="account" class="inner-page py-24 min-h-screen relative overflow-hidden">
+            <div class="absolute inset-0 stars opacity-30"></div>
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="inner-title-block">
+                    <span class="inner-kicker">حسابك ومزامنة بياناتك</span>
+                    <h2 class="inner-title">حسابي</h2>
+                </div>
+
+                <div class="max-w-2xl mx-auto space-y-6">
+                    <div class="glass-effect rounded-2xl p-6 text-center">
+                        <div id="accountAvatar" class="account-avatar-lg">؟</div>
+                        <h3 class="text-xl font-bold mt-3" id="accountName">ضيف</h3>
+                        <p class="text-gray-400 text-sm" id="accountEmail">بياناتك محفوظة على هذا الجهاز</p>
+                        <p class="text-sm mt-3" id="syncStatus">وضع الضيف — كل حاجة شغالة محلياً</p>
+                        <div class="flex flex-wrap justify-center gap-3 mt-5">
+                            <button type="button" id="accountLoginBtn"
+                                class="px-5 py-2.5 rounded-full bg-ramadan-gold text-ramadan-dark font-bold text-sm">تسجيل الدخول</button>
+                            <button type="button" id="accountLogoutBtn"
+                                class="px-5 py-2.5 rounded-full border border-red-400/50 text-red-300 font-bold text-sm hidden">تسجيل الخروج</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-effect rounded-2xl p-6">
+                        <h4 class="font-bold text-ramadan-gold mb-4 text-lg border-b border-ramadan-gold/20 pb-3">
+                            <i class="fas fa-cloud-arrow-up ml-2"></i> إيه اللي بيتزامن؟
+                        </h4>
+                        <ul class="space-y-3 text-sm text-gray-300">
+                            <li class="flex justify-between p-3 rounded-xl bg-white/5"><span>مسار رمضان والستريك</span><strong id="accountStreak">—</strong></li>
+                            <li class="flex justify-between p-3 rounded-xl bg-white/5"><span>المفضلة المحفوظة</span><strong id="accountBookmarks">—</strong></li>
+                            <li class="flex justify-between p-3 rounded-xl bg-white/5"><span>تقدم الختمة</span><strong id="accountKhatma">—</strong></li>
+                        </ul>
+                        <p class="text-xs text-gray-400 mt-4 leading-relaxed">
+                            أول ما تسجل دخول، بياناتك اللي على الجهاز بتتدمج مع حسابك ومش بتضيع.
+                            ولو النت قطع، كل حاجة بتفضل شغالة محلياً وبتتزامن لما يرجع.
+                        </p>
+                    </div>
+
+                    <div class="glass-effect rounded-2xl p-5" id="notifSettingsCard">
+                        <div class="flex items-center justify-between gap-3 mb-3 border-b border-ramadan-gold/20 pb-3">
+                            <h4 class="font-bold text-ramadan-gold text-base flex items-center gap-2">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span>الإشعارات والصوت والأذان</span>
+                            </h4>
+                            <span id="notifPermPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-gray-300">—</span>
+                        </div>
+
+                        <div class="flex gap-2 mb-3">
+                            <button type="button" id="masterActivateBtn" class="flex-1 py-2.5 px-4 rounded-full bg-ramadan-gold text-ramadan-dark font-bold text-sm flex items-center justify-center gap-2">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span>تفعيل الإشعارات والصوت</span>
+                            </button>
+                            <button type="button" id="recheckPermBtn" class="px-3.5 py-2.5 rounded-full border border-ramadan-gold/40 text-ramadan-gold font-bold text-xs whitespace-nowrap">إعادة فحص</button>
+                        </div>
+
+                        <div id="notifDeniedHelp" class="hidden text-xs leading-relaxed p-3 rounded-xl bg-red-500/10 border border-red-400/30 text-red-100 mb-3 space-y-1.5">
+                            <div class="font-bold text-red-300">إذن الإشعارات مرفوض من المتصفح (لا يمكن تغييره برمجياً):</div>
+                            <div>• <strong>Chrome Android:</strong> اضغط أيقونة الإعدادات/القفل بجانب الرابط ← الأذونات ← الإشعارات ← سماح، ثم اضغط «إعادة فحص».</div>
+                            <div>• <strong>Chrome / Edge (كمبيوتر):</strong> اضغط القفل بجانب الرابط ← الإشعارات ← سماح، ثم أعد التحميل.</div>
+                            <div>• <strong>Safari (iPhone / iPad):</strong> أضف الموقع للشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) ثم افتحه من هناك وفعّل الإشعارات.</div>
+                        </div>
+
+                        <div id="notifEnvWarn" class="hidden text-xs leading-relaxed p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 mb-3"></div>
+
+                        <div id="activationChecklist" class="grid grid-cols-2 gap-2 text-xs mb-3">
+                            <div class="p-2 rounded-xl bg-white/5 flex items-center gap-1.5" id="chkPerm"><span class="chk-ic"></span><span>إذن الإشعارات</span></div>
+                            <div class="p-2 rounded-xl bg-white/5 flex items-center gap-1.5" id="chkAudio"><span class="chk-ic"></span><span>صوت الأذان</span></div>
+                            <div class="p-2 rounded-xl bg-white/5 flex items-center gap-1.5" id="chkPrayers"><span class="chk-ic"></span><span>مواقيت الصلاة</span></div>
+                            <div class="p-2 rounded-xl bg-white/5 flex items-center gap-1.5" id="chkFcm"><span class="chk-ic"></span><span>مزامنة FCM</span></div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-gray-300 mb-3 px-1">
+                            <span id="pushStatus">جاهز للتفعيل</span>
+                            <span id="notifLastSync" class="opacity-75"></span>
+                        </div>
+
+                        <div class="space-y-2.5 text-sm">
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 cursor-pointer">
+                                <span>صوت الأذان التلقائي</span>
+                                <input type="checkbox" id="adhanSoundToggle" class="task-checkbox appearance-none w-5 h-5 rounded border border-ramadan-gold/30 cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 cursor-pointer">
+                                <span>إشعارات الصلوات الخمس</span>
+                                <input type="checkbox" id="prayerNotifToggle" class="task-checkbox appearance-none w-5 h-5 rounded border border-ramadan-gold/30 cursor-pointer">
+                            </label>
+
+                            <div class="p-3 rounded-xl bg-white/5 space-y-2.5" id="prayerPrefsBox">
+                                <div class="text-xs font-bold text-ramadan-gold">اختيار الصلوات</div>
+                                <div class="grid grid-cols-3 gap-2 text-xs">
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-prayer-key="Fajr" class="task-checkbox appearance-none w-4 h-4 rounded border border-ramadan-gold/30"><span>الفجر</span></label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-prayer-key="Dhuhr" class="task-checkbox appearance-none w-4 h-4 rounded border border-ramadan-gold/30"><span>الظهر</span></label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-prayer-key="Asr" class="task-checkbox appearance-none w-4 h-4 rounded border border-ramadan-gold/30"><span>العصر</span></label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-prayer-key="Maghrib" class="task-checkbox appearance-none w-4 h-4 rounded border border-ramadan-gold/30"><span>المغرب</span></label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-prayer-key="Isha" class="task-checkbox appearance-none w-4 h-4 rounded border border-ramadan-gold/30"><span>العشاء</span></label>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                                    <label class="flex flex-col gap-1">
+                                        <span class="text-gray-300">تنبيه قبل الصلاة</span>
+                                        <select id="prayerOffsetSelect" class="bg-ramadan-dark/80 border border-ramadan-gold/30 rounded-lg px-2 py-1.5 text-xs text-white">
+                                            <option value="0">في وقت الأذان</option>
+                                            <option value="5">قبل 5 دقائق</option>
+                                            <option value="10">قبل 10 دقائق</option>
+                                            <option value="15">قبل 15 دقيقة</option>
+                                            <option value="30">قبل 30 دقيقة</option>
+                                        </select>
+                                    </label>
+                                    <label class="flex flex-col gap-1">
+                                        <span class="text-gray-300">مذهب العصر</span>
+                                        <select id="prayerSchoolSelect" class="bg-ramadan-dark/80 border border-ramadan-gold/30 rounded-lg px-2 py-1.5 text-xs text-white">
+                                            <option value="0">الجمهور (الشافعي)</option>
+                                            <option value="1">الحنفي</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <label class="flex flex-col gap-1 text-xs">
+                                    <span class="text-gray-300">طريقة الحساب</span>
+                                    <select id="prayerMethodSelect" class="bg-ramadan-dark/80 border border-ramadan-gold/30 rounded-lg px-2 py-1.5 text-xs text-white">
+                                        <option value="5">الهيئة المصرية العامة للمساحة</option>
+                                        <option value="4">أم القرى (مكة المكرمة)</option>
+                                        <option value="3">رابطة العالم الإسلامي (MWL)</option>
+                                        <option value="2">ISNA (أمريكا الشمالية)</option>
+                                        <option value="1">كراتشي</option>
+                                        <option value="9">الكويت</option>
+                                        <option value="10">قطر</option>
+                                        <option value="16">دبي</option>
+                                    </select>
+                                </label>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <input type="text" id="prayerCityInput" placeholder="المدينة (مثلاً Cairo)" class="bg-ramadan-dark/80 border border-ramadan-gold/30 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                    <input type="text" id="prayerCountryInput" placeholder="الدولة (مثلاً Egypt)" class="bg-ramadan-dark/80 border border-ramadan-gold/30 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" id="saveCityBtn" class="px-3 py-1.5 rounded-full bg-ramadan-gold/15 border border-ramadan-gold/40 text-ramadan-gold font-bold text-xs">حفظ المدينة</button>
+                                    <button type="button" id="useGpsBtn" class="px-3 py-1.5 rounded-full border border-ramadan-gold/35 text-gray-200 font-bold text-xs">تحديد موقعي (GPS)</button>
+                                    <span id="prayerTzBadge" class="text-[11px] text-gray-400 self-center"></span>
+                                </div>
+                            </div>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 cursor-pointer">
+                                <span>تذكير الأذكار (الصباح والمساء)</span>
+                                <input type="checkbox" id="adhkarNotifToggle" class="task-checkbox appearance-none w-5 h-5 rounded border border-ramadan-gold/30 cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 cursor-pointer">
+                                <span>إشعارات عامة وتحديثات</span>
+                                <input type="checkbox" id="generalNotifToggle" class="task-checkbox appearance-none w-5 h-5 rounded border border-ramadan-gold/30 cursor-pointer">
+                            </label>
+                            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5">
+                                <label for="trackerReminderTime">وقت تذكير مسار رمضان</label>
+                                <input type="time" id="trackerReminderTime" class="bg-ramadan-dark/80 border border-ramadan-gold/30 rounded-lg px-2 py-1 text-xs text-white">
+                            </div>
+                            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5">
+                                <span id="pauseNotifLabel" class="text-xs text-gray-300">التنبيهات نشطة</span>
+                                <button type="button" id="pauseNotifBtn" class="px-3 py-1.5 rounded-full border border-ramadan-gold/35 text-gray-200 font-bold text-xs whitespace-nowrap">إيقاف مؤقت ساعتين</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5">
+                                <span class="text-xs text-gray-300">اختبار وصول الإشعار على هذا الجهاز</span>
+                                <button type="button" id="testNotifBtn" class="px-3.5 py-1.5 rounded-full border border-ramadan-gold/45 text-ramadan-gold font-bold text-xs whitespace-nowrap">إشعار تجريبي</button>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-white/5 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-ramadan-gold">الأجهزة المسجّلة</span>
+                                    <button type="button" id="syncDeviceBtn" class="text-[11px] font-bold text-ramadan-gold underline">مزامنة الجهاز</button>
+                                </div>
+                                <div id="devicesList" class="space-y-1.5 text-xs text-gray-300"><div class="opacity-60">جاري التحميل…</div></div>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-white/5 space-y-2">
+                                <div class="text-xs font-bold text-ramadan-gold">سجل الإشعارات الأخيرة</div>
+                                <div id="notifHistoryList" class="space-y-1.5 text-xs text-gray-300 max-h-40 overflow-y-auto"><div class="opacity-60">لا توجد إشعارات مسجلة بعد</div></div>
+                            </div>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 cursor-pointer">
+                                <span>إحصائيات استخدام مجهولة (Analytics)</span>
+                                <input type="checkbox" id="analyticsToggle" class="task-checkbox appearance-none w-5 h-5 rounded border border-ramadan-gold/30 cursor-pointer" checked>
+                            </label>
+                            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5" id="verifyRow">
+                                <span id="verifyStatus">البريد الإلكتروني</span>
+                                <button type="button" id="verifyBtn" class="px-4 py-2 rounded-full border border-ramadan-gold/40 text-ramadan-gold font-bold text-xs whitespace-nowrap">إعادة إرسال التأكيد</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-3 leading-relaxed">
+                            ملاحظة صريحة: التنبيهات المحلية وصوت الأذان مضمونان أثناء فتح الموقع أو التطبيق المثبّت (PWA). إرسال Push والتطبيق مغلق تماماً يحتاج تشغيل خادم Cloud Functions (خطة Blaze) — الكود جاهز في مجلد <code>functions/</code>.
+                        </p>
+                    </div>
+
+                    <div class="glass-effect rounded-2xl p-6" id="dangerZone">
+                        <h4 class="font-bold text-red-300 mb-3 text-lg border-b border-red-400/20 pb-3">
+                            <i class="fas fa-triangle-exclamation ml-2"></i> حذف الحساب
+                        </h4>
+                        <p class="text-sm text-gray-300 mb-4">حذف الحساب بيمسح بياناتك من السحابة نهائياً، وهترجع لشاشة تسجيل الدخول.</p>
+                        <button type="button" id="deleteAccountBtn" class="px-5 py-2.5 rounded-full border border-red-400/60 text-red-300 font-bold text-sm">حذف حسابي نهائياً</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script>
+        (function () {
+            function renderAccount() {
+                if (typeof injectNav === 'function') injectNav('account');
+                if (typeof injectFooter === 'function') injectFooter();
+
+                var auth = window.RamadanAuth;
+                var u = auth ? auth.user() : null;
+                var nameEl = document.getElementById('accountName');
+                var emailEl = document.getElementById('accountEmail');
+                var avatarEl = document.getElementById('accountAvatar');
+                var loginBtn = document.getElementById('accountLoginBtn');
+                var logoutBtn = document.getElementById('accountLogoutBtn');
+                var statusEl = document.getElementById('syncStatus');
+                if (!nameEl) return;
+
+                if (u) {
+                    nameEl.textContent = u.displayName || 'أهلاً بيك';
+                    emailEl.textContent = u.email || '';
+                    // Designed initial in site identity (not Google's teal default photo)
+                    avatarEl.innerHTML = '<span class="auth-avatar-initial">' +
+                        (u.displayName || u.email || '؟').trim().charAt(0).toUpperCase() + '</span>';
+                    loginBtn.classList.add('hidden');
+                    logoutBtn.classList.remove('hidden');
+                    if (statusEl && window.__syncStatus) statusEl.textContent = window.__syncStatus;
+                    else if (statusEl) statusEl.textContent = 'متزامن مع حسابك ✓';
+                } else {
+                    nameEl.textContent = 'سجّل دخولك';
+                    emailEl.textContent = 'التسجيل إجباري لدخول الموقع';
+                    avatarEl.innerHTML = '<span>؟</span>';
+                    loginBtn.classList.remove('hidden');
+                    logoutBtn.classList.add('hidden');
+                    if (statusEl) statusEl.textContent = 'سجّل دخولك عشان بياناتك تتزامن على كل أجهزتك';
+                }
+
+                // Local summary (works in guest mode too)
+                try {
+                    var bookmarks = JSON.parse(localStorage.getItem('ramadan_bookmarks') || '[]');
+                    document.getElementById('accountBookmarks').textContent = bookmarks.length + ' عنصر';
+                    var year = new Date().getFullYear();
+                    var state = null;
+                    for (var y = year + 1; y >= year - 1 && !state; y--) {
+                        state = JSON.parse(localStorage.getItem('ramadan_' + y + '_state_v2') || 'null');
+                    }
+                    if (state) {
+                        document.getElementById('accountKhatma').textContent =
+                            (state.pagesRead || 0) + ' / 604 صفحة';
+                        var qualified = Object.keys(state.days || {}).filter(function (d) {
+                            return Object.keys(state.days[d].t || {}).length >= 6;
+                        }).length;
+                        document.getElementById('accountStreak').textContent = qualified + ' يوم مكتمل';
+                    }
+                } catch (e) { /* summary is best-effort */ }
+
+                if (loginBtn && !loginBtn.dataset.bound) {
+                    loginBtn.dataset.bound = '1';
+                    loginBtn.addEventListener('click', function () {
+                        if (window.RamadanAuth) window.RamadanAuth.openModal();
+                    });
+                }
+                // Real notifications & sound control wiring
+                var okSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#2fe07a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>';
+                var offSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><circle cx="12" cy="12" r="7"/></svg>';
+                function setChk(id, on) {
+                    var el = document.getElementById(id);
+                    if (!el) return;
+                    var ic = el.querySelector('.chk-ic');
+                    if (ic) ic.innerHTML = on ? okSvg : offSvg;
+                    el.style.color = on ? '#b9f6d0' : '';
+                }
+                function toastMsg(title, icon) {
+                    if (window.Swal) Swal.fire({ toast: true, position: 'top-end', icon: icon || 'info', title: title, showConfirmButton: false, timer: 2400, background: '#160227', color: '#fff' });
+                }
+                function fmtShortDate(ts) {
+                    if (!ts) return '';
+                    try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(ts)); }
+                    catch (e) { return ''; }
+                }
+                function getNSettings() {
+                    return (window.RamadanNotify && RamadanNotify.settings) ? RamadanNotify.settings() : {
+                        enabled: false, pausedUntil: 0, categories: { general: true },
+                        tracker: { enabled: true, time: '20:00' }, adhkar: { enabled: true },
+                        prayer: { enabled: true, prayers: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, offsetMinutes: 0, method: 5, school: 0, city: '', country: '', timezone: '' }
+                    };
+                }
+                function saveNSettings(mutator) {
+                    if (window.RamadanNotify && RamadanNotify.updateSettings) {
+                        RamadanNotify.updateSettings(mutator);
+                        RamadanNotify.armAll();
+                    }
+                }
+                async function renderDevices() {
+                    var box = document.getElementById('devicesList');
+                    if (!box) return;
+                    if (!window.RamadanPush || !RamadanPush.listDevices || !u) {
+                        box.innerHTML = '<div class="opacity-60">سجّل دخولك لعرض الأجهزة المسجّلة.</div>';
+                        return;
+                    }
+                    var list = await RamadanPush.listDevices();
+                    if (!list.length) {
+                        box.innerHTML = '<div class="opacity-60">لا توجد أجهزة مسجّلة عبر FCM بعد.</div>';
+                        return;
+                    }
+                    box.innerHTML = list.map(function (d) {
+                        return '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/5">' +
+                            '<div class="min-w-0"><div class="font-bold truncate">' + String(d.label || 'جهاز').replace(/</g, '&lt;') + (d.isCurrent ? ' (هذا الجهاز)' : '') + '</div>' +
+                            '<div class="text-[10px] opacity-70">' + String(d.tokenHint || '••••').replace(/</g, '&lt;') + ' · ' + fmtShortDate(d.lastSyncAt) + '</div></div>' +
+                            '<button type="button" class="text-[11px] text-red-300 font-bold shrink-0" data-rm-dev="' + String(d.deviceId).replace(/"/g, '') + '">إزالة</button>' +
+                        '</div>';
+                    }).join('');
+                }
+                function renderHistory() {
+                    var box = document.getElementById('notifHistoryList');
+                    if (!box || !window.RamadanNotify || !RamadanNotify.history) return;
+                    var list = RamadanNotify.history();
+                    if (!list.length) {
+                        box.innerHTML = '<div class="opacity-60">لا توجد إشعارات مسجلة بعد.</div>';
+                        return;
+                    }
+                    var stLabel = { handed_to_os: 'تم تسليمه للنظام', foreground: 'وصل أثناء الفتح', accepted_by_fcm: 'قُبل من FCM', failed: 'فشل' };
+                    box.innerHTML = list.slice(0, 12).map(function (h) {
+                        return '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/5">' +
+                            '<div class="min-w-0"><div class="font-bold truncate">' + String(h.title).replace(/</g, '&lt;') + '</div>' +
+                            '<div class="text-[10px] opacity-70">' + fmtShortDate(h.at) + '</div></div>' +
+                            '<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 shrink-0">' + (stLabel[h.status] || h.status) + '</span>' +
+                        '</div>';
+                    }).join('');
+                }
+                function refreshNotifUI() {
+                    var diag = (window.RamadanNotify && RamadanNotify.diagnostics) ? RamadanNotify.diagnostics() : { permission: ('Notification' in window) ? Notification.permission : 'unsupported', secureContext: true };
+                    var perm = diag.permission;
+                    var s = getNSettings();
+                    var pill = document.getElementById('notifPermPill');
+                    var deniedHelp = document.getElementById('notifDeniedHelp');
+                    var envWarn = document.getElementById('notifEnvWarn');
+                    if (pill) {
+                        if (perm === 'granted') { pill.textContent = 'مفعّل'; pill.style.color = '#2fe07a'; pill.style.background = 'rgba(47,224,122,.14)'; }
+                        else if (perm === 'denied') { pill.textContent = 'مرفوض'; pill.style.color = '#ff8fa0'; pill.style.background = 'rgba(255,93,115,.15)'; }
+                        else if (perm === 'unsupported') { pill.textContent = 'غير مدعوم'; pill.style.color = '#ffd59a'; pill.style.background = 'rgba(255,180,60,.15)'; }
+                        else { pill.textContent = 'غير مفعّل'; pill.style.color = ''; pill.style.background = ''; }
+                    }
+                    if (deniedHelp) deniedHelp.classList.toggle('hidden', perm !== 'denied');
+                    if (envWarn) {
+                        if (!diag.secureContext) { envWarn.textContent = 'الموقع ليس على اتصال HTTPS آمن — المتصفح يمنع إشعارات الخلفية.'; envWarn.classList.remove('hidden'); }
+                        else if (diag.iosNeedsInstall) { envWarn.textContent = 'على iPhone/iPad: لتفعيل الإشعارات أضف التطبيق للشاشة الرئيسية ثم افتحه من هناك.'; envWarn.classList.remove('hidden'); }
+                        else { envWarn.classList.add('hidden'); }
+                    }
+                    var soundOn = localStorage.getItem('ramadan-sound-enabled') === '1';
+                    var st = document.getElementById('adhanSoundToggle'); if (st) st.checked = soundOn;
+                    var pt = document.getElementById('prayerNotifToggle'); if (pt) pt.checked = !!s.prayer.enabled;
+                    var at = document.getElementById('adhkarNotifToggle'); if (at) at.checked = !!s.adhkar.enabled;
+                    var gt = document.getElementById('generalNotifToggle'); if (gt) gt.checked = s.categories.general !== false;
+                    var rt = document.getElementById('trackerReminderTime'); if (rt) rt.value = s.tracker.time || '20:00';
+                    document.querySelectorAll('[data-prayer-key]').forEach(function (chk) {
+                        var k = chk.getAttribute('data-prayer-key');
+                        chk.checked = !(s.prayer.prayers && s.prayer.prayers[k] === false);
+                    });
+                    var offSel = document.getElementById('prayerOffsetSelect'); if (offSel) offSel.value = String(s.prayer.offsetMinutes || 0);
+                    var schSel = document.getElementById('prayerSchoolSelect'); if (schSel) schSel.value = String(s.prayer.school || 0);
+                    var metSel = document.getElementById('prayerMethodSelect'); if (metSel) metSel.value = String(s.prayer.method || 5);
+                    var cInp = document.getElementById('prayerCityInput'); if (cInp && !cInp.value && s.prayer.city) cInp.value = s.prayer.city;
+                    var coInp = document.getElementById('prayerCountryInput'); if (coInp && !coInp.value && s.prayer.country) coInp.value = s.prayer.country;
+                    var tzB = document.getElementById('prayerTzBadge'); if (tzB) tzB.textContent = s.prayer.timezone || diag.timezone || '';
+                    var paused = s.pausedUntil && s.pausedUntil > Date.now();
+                    var pLbl = document.getElementById('pauseNotifLabel');
+                    var pBtn = document.getElementById('pauseNotifBtn');
+                    if (pLbl) pLbl.textContent = paused ? ('متوقفة مؤقتاً حتى ' + fmtShortDate(s.pausedUntil)) : 'التنبيهات نشطة';
+                    if (pBtn) pBtn.textContent = paused ? 'استئناف الآن' : 'إيقاف مؤقت ساعتين';
+                    var ps = document.getElementById('pushStatus');
+                    if (ps && window.RamadanPush) ps.textContent = RamadanPush.statusText();
+                    var ls = document.getElementById('notifLastSync');
+                    if (ls && window.RamadanPush && RamadanPush.lastSyncAt()) ls.textContent = 'آخر مزامنة: ' + fmtShortDate(RamadanPush.lastSyncAt());
+                    setChk('chkPerm', perm === 'granted');
+                    setChk('chkAudio', soundOn);
+                    setChk('chkPrayers', perm === 'granted' && !!s.prayer.enabled);
+                    setChk('chkFcm', !!(window.RamadanPush && RamadanPush.state() === 'registered'));
+                    renderHistory();
+                    renderDevices();
+                }
+                refreshNotifUI();
+
+                window.addEventListener('notificationPermissionChanged', refreshNotifUI);
+
+                var recheckBtn = document.getElementById('recheckPermBtn');
+                if (recheckBtn && !recheckBtn.dataset.bound) {
+                    recheckBtn.dataset.bound = '1';
+                    recheckBtn.addEventListener('click', async function () {
+                        if (('Notification' in window) && Notification.permission === 'granted' && window.RamadanPush) {
+                            await RamadanPush.register(true);
+                            if (typeof window.initNotifications === 'function') await window.initNotifications();
+                        }
+                        refreshNotifUI();
+                        toastMsg(('Notification' in window && Notification.permission === 'granted') ? 'الإذن مفعّل الآن ✓' : 'تم تحديث حالة الإذن', ('Notification' in window && Notification.permission === 'granted') ? 'success' : 'info');
+                    });
+                }
+
+                var masterBtn = document.getElementById('masterActivateBtn');
+                if (masterBtn && !masterBtn.dataset.bound) {
+                    masterBtn.dataset.bound = '1';
+                    masterBtn.addEventListener('click', async function () {
+                        masterBtn.disabled = true;
+                        try {
+                            if (typeof window.unlockAdhanAudio === 'function') window.unlockAdhanAudio();
+                            localStorage.setItem('ramadan-sound-enabled', '1');
+                            var permRes = (typeof window.requestNotificationPermission === 'function')
+                                ? await window.requestNotificationPermission()
+                                : { ok: false, permission: 'unsupported' };
+                            if (!permRes || !permRes.ok) {
+                                toastMsg((permRes && permRes.error) || 'تعذّر تفعيل الإذن من المتصفح', 'warning');
+                                return;
+                            }
+                            saveNSettings(function (s) { s.enabled = true; s.prayer.enabled = true; s.adhkar.enabled = true; });
+                            var fcmRes = (window.RamadanPush && RamadanPush.register) ? await RamadanPush.register(true) : { ok: false };
+                            if (typeof window.initNotifications === 'function') { try { await window.initNotifications(); } catch (e) {} }
+                            if (fcmRes && fcmRes.ok) {
+                                toastMsg('تم تفعيل الإشعارات والصوت وتسجيل الجهاز عبر FCM', 'success');
+                            } else {
+                                toastMsg('تم تفعيل الإشعارات المحلية والصوت (' + (RamadanPush ? RamadanPush.statusText() : 'FCM غير مسجّل') + ')', 'info');
+                            }
+                        } finally {
+                            masterBtn.disabled = false;
+                            refreshNotifUI();
+                        }
+                    });
+                }
+                var adhanToggle = document.getElementById('adhanSoundToggle');
+                if (adhanToggle && !adhanToggle.dataset.bound) {
+                    adhanToggle.dataset.bound = '1';
+                    adhanToggle.addEventListener('change', function () {
+                        localStorage.setItem('ramadan-sound-enabled', adhanToggle.checked ? '1' : '0');
+                        if (adhanToggle.checked && typeof window.unlockAdhanAudio === 'function') window.unlockAdhanAudio();
+                        refreshNotifUI();
+                    });
+                }
+                [['prayerNotifToggle', 'prayer'], ['adhkarNotifToggle', 'adhkar'], ['generalNotifToggle', 'general']].forEach(function (pair) {
+                    var el = document.getElementById(pair[0]);
+                    if (el && !el.dataset.bound) {
+                        el.dataset.bound = '1';
+                        el.addEventListener('change', function () {
+                            saveNSettings(function (s) {
+                                if (pair[1] === 'prayer') s.prayer.enabled = el.checked;
+                                else if (pair[1] === 'adhkar') s.adhkar.enabled = el.checked;
+                                else s.categories.general = el.checked;
+                            });
+                            refreshNotifUI();
+                        });
+                    }
+                });
+                document.querySelectorAll('[data-prayer-key]').forEach(function (chk) {
+                    if (chk.dataset.bound) return;
+                    chk.dataset.bound = '1';
+                    chk.addEventListener('change', function () {
+                        var k = chk.getAttribute('data-prayer-key');
+                        saveNSettings(function (s) { s.prayer.prayers[k] = chk.checked; });
+                    });
+                });
+                [['prayerOffsetSelect', 'offsetMinutes'], ['prayerSchoolSelect', 'school'], ['prayerMethodSelect', 'method']].forEach(function (pair) {
+                    var el = document.getElementById(pair[0]);
+                    if (el && !el.dataset.bound) {
+                        el.dataset.bound = '1';
+                        el.addEventListener('change', function () {
+                            saveNSettings(function (s) { s.prayer[pair[1]] = Number(el.value || 0); });
+                            if (window.RamadanNotify) RamadanNotify.fetchPrayerTimes(true).then(function () { RamadanNotify.armAll(); refreshNotifUI(); });
+                        });
+                    }
+                });
+                var saveCityBtn = document.getElementById('saveCityBtn');
+                if (saveCityBtn && !saveCityBtn.dataset.bound) {
+                    saveCityBtn.dataset.bound = '1';
+                    saveCityBtn.addEventListener('click', async function () {
+                        var city = (document.getElementById('prayerCityInput').value || '').trim();
+                        var country = (document.getElementById('prayerCountryInput').value || '').trim();
+                        if (!city || !country) { toastMsg('اكتب المدينة والدولة معاً', 'warning'); return; }
+                        saveNSettings(function (s) { s.prayer.locationMode = 'city'; s.prayer.city = city; s.prayer.country = country; });
+                        var t = await RamadanNotify.fetchPrayerTimes(true);
+                        toastMsg(t ? 'تم تحديث مواقيت ' + city : 'تعذّر جلب المواقيت لهذه المدينة', t ? 'success' : 'warning');
+                        refreshNotifUI();
+                    });
+                }
+                var gpsBtn = document.getElementById('useGpsBtn');
+                if (gpsBtn && !gpsBtn.dataset.bound) {
+                    gpsBtn.dataset.bound = '1';
+                    gpsBtn.addEventListener('click', async function () {
+                        gpsBtn.disabled = true;
+                        try {
+                            var coords = await RamadanNotify.requestGpsCoords();
+                            saveNSettings(function (s) { s.prayer.locationMode = 'gps'; s.prayer.lat = coords.lat; s.prayer.lng = coords.lng; });
+                            await RamadanNotify.fetchPrayerTimes(true);
+                            toastMsg('تم تحديث المواقيت حسب موقعك', 'success');
+                        } catch (e) {
+                            toastMsg('لم يتم السماح بالموقع — يمكنك كتابة المدينة يدوياً', 'warning');
+                        } finally { gpsBtn.disabled = false; refreshNotifUI(); }
+                    });
+                }
+                var rtEl = document.getElementById('trackerReminderTime');
+                if (rtEl && !rtEl.dataset.bound) {
+                    rtEl.dataset.bound = '1';
+                    rtEl.addEventListener('change', function () {
+                        saveNSettings(function (s) { s.tracker.time = rtEl.value || '20:00'; });
+                    });
+                }
+                var pauseBtn = document.getElementById('pauseNotifBtn');
+                if (pauseBtn && !pauseBtn.dataset.bound) {
+                    pauseBtn.dataset.bound = '1';
+                    pauseBtn.addEventListener('click', function () {
+                        var cur = getNSettings();
+                        var isPaused = cur.pausedUntil && cur.pausedUntil > Date.now();
+                        saveNSettings(function (s) { s.pausedUntil = isPaused ? 0 : (Date.now() + 2 * 3600000); });
+                        refreshNotifUI();
+                    });
+                }
+                var syncDevBtn = document.getElementById('syncDeviceBtn');
+                if (syncDevBtn && !syncDevBtn.dataset.bound) {
+                    syncDevBtn.dataset.bound = '1';
+                    syncDevBtn.addEventListener('click', async function () {
+                        if (!window.RamadanPush) return;
+                        var r = await RamadanPush.register(true);
+                        toastMsg(r && r.ok ? 'تمت مزامنة الجهاز بنجاح' : RamadanPush.statusText(), r && r.ok ? 'success' : 'warning');
+                        refreshNotifUI();
+                    });
+                }
+                var devList = document.getElementById('devicesList');
+                if (devList && !devList.dataset.bound) {
+                    devList.dataset.bound = '1';
+                    devList.addEventListener('click', async function (ev) {
+                        var b = ev.target.closest('[data-rm-dev]');
+                        if (!b || !window.RamadanPush) return;
+                        await RamadanPush.removeDevice(b.getAttribute('data-rm-dev'));
+                        toastMsg('تمت إزالة الجهاز', 'success');
+                        refreshNotifUI();
+                    });
+                }
+                var testBtn = document.getElementById('testNotifBtn');
+                if (testBtn && !testBtn.dataset.bound) {
+                    testBtn.dataset.bound = '1';
+                    testBtn.addEventListener('click', async function () {
+                        if (!('Notification' in window)) { toastMsg('المتصفح لا يدعم الإشعارات', 'warning'); return; }
+                        if (Notification.permission !== 'granted') {
+                            var pr = await window.requestNotificationPermission();
+                            if (!pr || !pr.ok) { toastMsg((pr && pr.error) || 'فعّل الإذن أولاً', 'warning'); refreshNotifUI(); return; }
+                        }
+                        var ok = await RamadanNotify.showNow('رمضان كريم — إشعار تجريبي', 'الإشعارات شغالة بنجاح على هذا الجهاز.', 'test-' + Date.now(), 'account.html', 'general');
+                        toastMsg(ok ? 'تم إرسال الإشعار للنظام' : 'المتصفح رفض عرض الإشعار', ok ? 'success' : 'warning');
+                        refreshNotifUI();
+                    });
+                }
+                var analyticsToggle = document.getElementById('analyticsToggle');
+                if (analyticsToggle) {
+                    analyticsToggle.checked = !(window.RamadanAnalytics && !window.RamadanAnalytics.enabled());
+                    if (!analyticsToggle.dataset.bound) {
+                        analyticsToggle.dataset.bound = '1';
+                        analyticsToggle.addEventListener('change', function () {
+                            if (window.RamadanAnalytics) window.RamadanAnalytics.setEnabled(analyticsToggle.checked);
+                        });
+                    }
+                }
+                var verifyRow = document.getElementById('verifyRow');
+                var verifyStatus = document.getElementById('verifyStatus');
+                if (verifyRow) verifyRow.style.display = u ? '' : 'none';
+                if (u && verifyStatus) {
+                    verifyStatus.textContent = u.emailVerified ? 'البريد مؤكد ✓' : 'البريد لسه مش مؤكد';
+                    document.getElementById('verifyBtn').style.display = u.emailVerified ? 'none' : '';
+                }
+                var verifyBtn = document.getElementById('verifyBtn');
+                if (verifyBtn && !verifyBtn.dataset.bound) {
+                    verifyBtn.dataset.bound = '1';
+                    verifyBtn.addEventListener('click', async function () {
+                        try {
+                            await window.RamadanAuth.resendVerification();
+                            verifyStatus.textContent = 'اتبعت رابط التأكيد على بريدك ✓';
+                        } catch (e) { verifyStatus.textContent = 'معرفناش نبعت دلوقتي — جرّب تاني'; }
+                    });
+                }
+                var danger = document.getElementById('dangerZone');
+                if (danger) danger.style.display = u ? '' : 'none';
+                var deleteBtn = document.getElementById('deleteAccountBtn');
+                if (deleteBtn && !deleteBtn.dataset.bound) {
+                    deleteBtn.dataset.bound = '1';
+                    deleteBtn.addEventListener('click', async function () {
+                        var password = null;
+                        if (typeof Swal !== 'undefined') {
+                            var r = await Swal.fire({
+                                title: 'حذف الحساب نهائياً؟',
+                                text: 'بياناتك السحابية هتتمسح ومش هترجع. اكتب كلمة المرور للتأكيد (لو دخولك بجوجل سيبها فاضية).',
+                                input: 'password', showCancelButton: true,
+                                confirmButtonText: 'احذف حسابي', cancelButtonText: 'إلغاء',
+                                confirmButtonColor: '#EF4444', background: '#160227', color: '#fff'
+                            });
+                            if (!r.isConfirmed) return;
+                            password = r.value || null;
+                        }
+                        try {
+                            await window.RamadanAuth.deleteAccount(password);
+                            renderAccount();
+                        } catch (e) {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({ title: 'معرفناش نحذف', text: 'اتأكد من كلمة المرور وجرّب تاني', icon: 'error', background: '#160227', color: '#fff' });
+                            }
+                        }
+                    });
+                }
+
+                if (logoutBtn && !logoutBtn.dataset.bound) {
+                    logoutBtn.dataset.bound = '1';
+                    logoutBtn.addEventListener('click', async function () {
+                        if (window.RamadanAuth) await window.RamadanAuth.logout();
+                        renderAccount();
+                    });
+                }
+            }
+
+            document.addEventListener('authStateChanged', renderAccount);
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderAccount);
+            else renderAccount();
+            if (!window.__accountSpaBound) {
+                window.__accountSpaBound = true;
+                window.addEventListener('spaPageLoaded', function () {
+                    if (window.location.href.includes('account.html')) renderAccount();
+                });
+            }
+        })();
+    </script>
+    <div id="global-player"></div>
+</body>
+
+</html>

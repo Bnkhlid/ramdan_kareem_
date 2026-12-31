@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | المفضلة</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <section id="bookmarks" class="inner-page py-24 min-h-screen relative overflow-hidden">
+            <div class="absolute inset-0 stars opacity-30"></div>
+            <div class="absolute inset-0 islamic-pattern opacity-10"></div>
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="inner-title-block">
+                    <span class="inner-kicker">قائمة المفضلة</span>
+                    <h2 class="inner-title">آيات وأحاديث مختارة</h2>
+                </div>
+            <div class="font-control-slot"></div>
+
+                <div class="bookmarks-wrap max-w-4xl mx-auto">
+                    <!-- Adhkar Bookmarks Section -->
+                    <div class="bookmarks-section">
+                        <h3 class="text-2xl font-bold text-ramadan-gold mb-6 flex items-center gap-3">
+                            <i class="fas fa-praying-hands"></i> الأذكار اليومية
+                        </h3>
+                        <div id="adhkarBookmarks" class="grid gap-6">
+                            <!-- Bookmarks will be injected here -->
+                        </div>
+                    </div>
+
+                    <hr class="border-white/10">
+
+                    <!-- Quran Bookmarks Section -->
+                    <div class="bookmarks-section">
+                        <h3 class="text-2xl font-bold text-ramadan-gold mb-6 flex items-center gap-3">
+                            <i class="fas fa-book-quran"></i> الآيات القرآنية
+                        </h3>
+                        <div id="quranBookmarks" class="grid gap-6">
+                            <!-- Bookmarks will be injected here -->
+                        </div>
+                    </div>
+
+                    <hr class="border-white/10">
+
+                    <!-- Hadith Bookmarks Section -->
+                    <div class="bookmarks-section">
+                        <h3 class="text-2xl font-bold text-ramadan-gold mb-6 flex items-center gap-3">
+                            <i class="fas fa-book-open"></i> الأحاديث النبوية
+                        </h3>
+                        <div id="hadithBookmarks" class="grid gap-6">
+                            <!-- Bookmarks will be injected here -->
+                        </div>
+                    </div>
+
+                    <div id="emptyState" class="bookmarks-empty hidden" hidden>
+                        <div class="bookmarks-empty-icon" aria-hidden="true"><i class="far fa-heart"></i></div>
+                        <h3 class="bookmarks-empty-title">المفضلة فاضية لسه</h3>
+                        <p class="bookmarks-empty-text">دوس على علامة القلب جنب أي آية أو حديث أو ذكر وانت بتقرأ، وهتلاقيه محفوظ هنا على طول.</p>
+                        <p class="bookmarks-empty-hint">ابدأ بواحدة من دول:</p>
+                        <div class="bookmarks-suggestions">
+                            <div class="bookmarks-suggestion glass-effect">
+                                <i class="fas fa-book-quran" aria-hidden="true"></i>
+                                <h4>آية الكرسي</h4>
+                                <p>أعظم آية في كتاب الله، من سورة البقرة</p>
+                                <a href="quran.html" onclick="sessionStorage.setItem('open_surah_on_load', 2);">اقرأها في المصحف</a>
+                            </div>
+                            <div class="bookmarks-suggestion glass-effect">
+                                <i class="fas fa-moon" aria-hidden="true"></i>
+                                <h4>سورة الكهف</h4>
+                                <p>نورٌ ما بين الجمعتين</p>
+                                <a href="quran.html" onclick="sessionStorage.setItem('open_surah_on_load', 18);">اقرأ سورة الكهف</a>
+                            </div>
+                            <div class="bookmarks-suggestion glass-effect">
+                                <i class="fas fa-book-open" aria-hidden="true"></i>
+                                <h4>حديث نبوي</h4>
+                                <p>من صحيح البخاري وصحيح مسلم</p>
+                                <a href="hadith.html">تصفح الأحاديث</a>
+                            </div>
+                        </div>
+                        <a href="adhkar.html" class="bookmarks-empty-adhkar">أو ابدأ بالأذكار اليومية <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            injectNav('bookmarks');
+            injectFooter();
+            renderBookmarks();
+        });
+
+        // Re-render when bookmarks change elsewhere: cloud sync (auth.js
+        // dispatches bookmarksSynced on document), another tab (storage),
+        // or another page in this tab (bookmarksChanged). Bound once so
+        // SPA revisits do not stack listeners; renderBookmarks is looked
+        // up at call time, so the latest page script always runs.
+        if (!window.__bookmarksPageListeners) {
+            window.__bookmarksPageListeners = true;
+            const rerender = () => { if (typeof renderBookmarks === 'function') renderBookmarks(); };
+            document.addEventListener('bookmarksSynced', rerender);
+            window.addEventListener('bookmarksSynced', rerender);
+            document.addEventListener('bookmarksChanged', rerender);
+            window.addEventListener('bookmarksChanged', rerender);
+            window.addEventListener('storage', (e) => {
+                if (!e.key || e.key === 'ramadan_bookmarks') rerender();
+            });
+        }
+
+        function getBookmarks() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('ramadan_bookmarks') || '[]');
+                return Array.isArray(parsed) ? parsed.filter(b => b && typeof b === 'object' && b.type) : [];
+            } catch (e) { return []; }
+        }
+
+        function bookmarksToast(icon, title) {
+            if (typeof Swal === 'undefined') return;
+            Swal.fire({
+                icon: icon,
+                title: title,
+                showConfirmButton: false,
+                timer: 1600,
+                timerProgressBar: true,
+                background: '#160227',
+                color: '#fff',
+                toast: true,
+                position: 'top'
+            });
+        }
+
+        function bookmarkSource(b) {
+            if (b.type === 'quran') {
+                return 'سورة ' + (b.suraName || '') + ' - آية ' + (b.ayahNumber ?? '');
+            }
+            if (b.type === 'hadith') {
+                return 'المصدر: ' + (b.collectionName || b.collection || '') + (b.id != null ? ' - رقم ' + b.id : '');
+            }
+            return [b.category, b.reference].filter(Boolean).join(' - ');
+        }
+
+        // Cards are built with textContent + addEventListener closures only:
+        // bookmark text/ids are never interpolated into HTML or inline
+        // onclick attributes, so quotes in ayah/hadith text cannot break
+        // rendering or the share/remove buttons.
+        function bookmarkCard(b) {
+            const div = document.createElement('div');
+            div.className = 'bookmarks-card glass-effect relative group';
+
+            const head = document.createElement('div');
+            head.className = 'bookmarks-card-head';
+
+            const source = document.createElement('span');
+            source.className = 'bookmarks-source';
+            source.textContent = bookmarkSource(b);
+            head.appendChild(source);
+
+            const actions = document.createElement('div');
+            actions.className = 'bookmarks-card-actions';
+
+            const shareBtn = document.createElement('button');
+            shareBtn.type = 'button';
+            shareBtn.className = 'bookmarks-icon-btn';
+            shareBtn.title = 'مشاركة';
+            shareBtn.setAttribute('aria-label', 'مشاركة');
+            shareBtn.innerHTML = '<i class="fas fa-share-alt" aria-hidden="true"></i>';
+            shareBtn.addEventListener('click', () => shareBookmark(b));
+            actions.appendChild(shareBtn);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'bookmarks-icon-btn bookmarks-remove-btn';
+            removeBtn.title = 'حذف من المفضلة';
+            removeBtn.setAttribute('aria-label', 'حذف من المفضلة');
+            removeBtn.innerHTML = '<i class="fas fa-trash-can" aria-hidden="true"></i>';
+            removeBtn.addEventListener('click', () => removeBookmarkObject(b));
+            actions.appendChild(removeBtn);
+
+            head.appendChild(actions);
+            div.appendChild(head);
+
+            const text = document.createElement('p');
+            text.className = 'bookmarks-card-text font-amiri';
+            text.textContent = b.text || '';
+            div.appendChild(text);
+
+            if (b.type === 'quran' && Number.isFinite(Number(b.suraNumber))) {
+                const foot = document.createElement('div');
+                foot.className = 'bookmarks-card-foot';
+                const link = document.createElement('a');
+                link.href = 'quran.html';
+                link.className = 'bookmarks-open-link';
+                link.innerHTML = 'انتقال للمصحف <i class="fas fa-arrow-left" aria-hidden="true"></i>';
+                link.addEventListener('click', () => {
+                    try { sessionStorage.setItem('open_surah_on_load', String(Number(b.suraNumber))); } catch (e) {}
+                });
+                foot.appendChild(link);
+                div.appendChild(foot);
+            }
+
+            return div;
+        }
+
+        function renderBookmarkSection(container, items, emptyMessage) {
+            container.textContent = '';
+            if (!items.length) {
+                const note = document.createElement('p');
+                note.className = 'bookmarks-section-empty';
+                note.textContent = emptyMessage;
+                container.appendChild(note);
+                return;
+            }
+            items.forEach(b => container.appendChild(bookmarkCard(b)));
+        }
+
+        function renderBookmarks() {
+            const qContainer = document.getElementById('quranBookmarks');
+            const hContainer = document.getElementById('hadithBookmarks');
+            const aContainer = document.getElementById('adhkarBookmarks');
+            const emptyState = document.getElementById('emptyState');
+            if (!qContainer || !hContainer || !aContainer || !emptyState) return;
+
+            const bookmarks = getBookmarks();
+            const isEmpty = bookmarks.length === 0;
+
+            // Completely empty: show only the empty state + suggestions,
+            // not three empty section placeholders stacked above it.
+            document.querySelectorAll('.bookmarks-section').forEach(section => {
+                section.hidden = isEmpty;
+            });
+            emptyState.hidden = !isEmpty;
+            emptyState.classList.toggle('hidden', !isEmpty);
+
+            renderBookmarkSection(aContainer, bookmarks.filter(b => b.type === 'adhkar'), 'لم تقم بحفظ أي أذكار بعد');
+            renderBookmarkSection(qContainer, bookmarks.filter(b => b.type === 'quran'), 'لم تقم بحفظ أي آيات بعد');
+            renderBookmarkSection(hContainer, bookmarks.filter(b => b.type === 'hadith'), 'لم تقم بحفظ أي أحاديث بعد');
+        }
+
+        function shareBookmark(b) {
+            if (typeof showShareOptions === 'function') {
+                showShareOptions(b.text || '', bookmarkSource(b));
+            } else {
+                bookmarksToast('error', 'المشاركة مش متاحة دلوقتي');
+            }
+        }
+
+        // Kept for compatibility with any older inline callers; null-safe.
+        function openShareModal(id) {
+            const textEl = document.getElementById('text-' + id);
+            const sourceEl = document.getElementById('source-' + id);
+            if (!textEl || typeof showShareOptions !== 'function') return;
+            showShareOptions(textEl.innerText, sourceEl ? sourceEl.innerText : '');
+        }
+
+        function sameBookmark(a, b) {
+            if (!a || !b || a.type !== b.type) return false;
+            if (a.type === 'quran') {
+                return Number(a.suraNumber) === Number(b.suraNumber) &&
+                    Number(a.ayahNumber) === Number(b.ayahNumber);
+            }
+            if (a.type === 'hadith') {
+                return String(a.collection) === String(b.collection) && String(a.id) === String(b.id);
+            }
+            return String(a.id) === String(b.id);
+        }
+
+        function removeBookmarkObject(target) {
+            const bookmarks = getBookmarks();
+            const index = bookmarks.findIndex(b => sameBookmark(b, target));
+            if (index === -1) return;
+            bookmarks.splice(index, 1);
+            try {
+                localStorage.setItem('ramadan_bookmarks', JSON.stringify(bookmarks));
+            } catch (e) {
+                bookmarksToast('error', 'معرفناش نحذف من المفضلة');
+                return;
+            }
+            renderBookmarks();
+            document.dispatchEvent(new CustomEvent('bookmarksChanged'));
+            bookmarksToast('success', 'اتشالت من المفضلة');
+        }
+
+        function removeBookmark(type, id1, id2) {
+            if (type === 'quran') {
+                removeBookmarkObject({ type: type, suraNumber: id1, ayahNumber: id2 });
+            } else if (type === 'hadith') {
+                removeBookmarkObject({ type: type, collection: id1, id: id2 });
+            } else {
+                removeBookmarkObject({ type: type, id: id1 });
+            }
+        }
+    </script>
+    <div id="global-player"></div>
+</body>
+
+</html>
+

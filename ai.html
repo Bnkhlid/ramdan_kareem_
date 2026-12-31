@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | المساعد الرمضاني</title>
+    <meta name="description" content="مساعد رمضاني تتكلم معاه: نصايح ومواعظ وخطط عبادة في رمضان" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="js/ai-config.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <main id="aiAssistant" class="ref-page ai-page is-fullpage">
+            <div class="ref-title-row ai-top-bar">
+                <button type="button" id="aiBackBtn" class="ai-hdr-ic" aria-label="رجوع" title="رجوع" onclick="history.length>1?history.back():location.href='index.html'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <img class="ai-head-mascot" src="images/assistant-mascot.webp" alt="" draggable="false">
+                <div class="ai-title-meta">
+                    <h2 class="ref-title" id="aiHeaderTitle">المساعد الرمضاني</h2>
+                    <div class="ref-subtitle" id="aiHeaderSub">رفيقك في رمضان</div>
+                </div>
+                <div class="ai-top-actions">
+                    <button type="button" id="aiHistoryToggle" class="ai-hdr-ic" aria-label="سجل المحادثات" title="سجل المحادثات">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    </button>
+                    <button type="button" id="aiNewChatBtn" class="ai-hdr-ic is-sky" aria-label="بدء محادثة جديدة" title="بدء محادثة جديدة">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <button type="button" id="aiClearBtn" class="ai-hdr-ic is-danger" aria-label="مسح المحادثة" title="مسح المحادثة">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6m5 0V4h4v2"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="aiHistoryPanel" class="ai-history-panel" hidden>
+                <div class="ai-history-head">
+                    <span>المحادثات السابقة</span>
+                    <button type="button" id="aiHistoryNewBtn" class="ai-history-new">بدء محادثة جديدة</button>
+                </div>
+                <div id="aiHistoryList" class="ai-history-list"></div>
+            </div>
+
+            <div class="ai-mode-tabs" role="tablist" aria-label="وضع المساعد">
+                <button type="button" class="ai-mode-tab is-active" data-ai-mode="chat">مساعد رمضاني</button>
+                <button type="button" class="ai-mode-tab" data-ai-mode="fatwa">مساعد الفتاوى</button>
+            </div>
+            <div id="fatwaDisclaimerNote" class="fatwa-note" hidden>
+                إجابات منقولة من فتاوى دار الإفتاء المصرية المنشورة مع مصادرها، وليست فتوى شخصية. لحالتك الخاصة اطلب فتوى من حصين.
+            </div>
+
+            <div class="ai-chat-card">
+                <div id="aiMessages" class="ai-messages" aria-live="polite"></div>
+
+                <div id="aiContextChipWrap" class="ai-context-wrap" style="display:none"></div>
+                <div id="aiSuggestions" class="ai-suggestions" role="group" aria-label="أسئلة مقترحة">
+                    <button type="button" class="ai-chip" data-prompt="اديني موعظة اليوم"><svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2z"/></svg><span>موعظة اليوم</span></button>
+                    <button type="button" class="ai-chip" data-prompt="اعملي خطة لليلة القدر"><svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><circle cx="18.5" cy="17.5" r="1.3"/></svg><span>خطة ليلة القدر</span></button>
+                    <button type="button" class="ai-chip" data-prompt="إيه أذكار بعد الفجر؟"><svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke-dasharray="0.1 4.4" stroke-linecap="round" stroke-width="2.6"/><path d="M12 19.5v2.2"/><circle cx="12" cy="22.6" r="1.1"/></svg><span>أذكار بعد الفجر</span></button>
+                    <button type="button" class="ai-chip" data-prompt="إزاي أختم القرآن في رمضان؟"><svg class="ai-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg><span>كيف أختم القرآن في رمضان؟</span></button>
+                </div>
+
+                <form id="aiForm" class="ai-composer">
+                    <textarea id="aiInput" class="ai-input" dir="rtl" rows="1" maxlength="2000"
+                        placeholder="اسأل المساعد… مثلاً: إزاي أثبّت على قيام الليل؟"
+                        aria-label="رسالتك للمساعد"></textarea>
+                    <button type="submit" id="aiSendBtn" class="ai-send-btn" aria-label="إرسال">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    </button>
+                </form>
+                <p class="ai-note">المساعد للإرشاد والموعظة العامة، ومش بديل عن فتوى عالم تثق فيه في الأحكام الشرعية.</p>
+            </div>
+        </main>
+    </div>
+    <div id="footer-placeholder"></div>
+        <script src="js/ai-chat.js?v=nafha57"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            injectNav('ai');
+            injectFooter();
+            if (window.RamadanAIChat) RamadanAIChat.init();
+        });
+    </script>
+</body>
+
+</html>

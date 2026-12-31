@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | تتبع و ختمات</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+
+
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <section id="tracker" class="inner-page py-24 min-h-screen relative overflow-hidden">
+            <!-- Background Elements -->
+            <div class="absolute inset-0 stars opacity-30"></div>
+            <div class="absolute inset-0 islamic-pattern opacity-10"></div>
+
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="inner-title-block">
+                    <span class="inner-kicker">تتبع عباداتك في رمضان</span>
+                    <h2 class="inner-title">مسار رمضان</h2>
+
+                    <!-- Streak card -->
+                    <div class="streak-card glass-effect" id="streakCard" data-milestone="0">
+                        <div class="streak-ring-wrap" aria-hidden="true">
+                            <svg class="streak-ring" viewBox="0 0 120 120">
+                                <circle class="streak-ring-bg" cx="60" cy="60" r="52"></circle>
+                                <circle class="streak-ring-fg" id="streakRingFg" cx="60" cy="60" r="52"></circle>
+                            </svg>
+                            <div class="streak-ring-center">
+                                <span class="streak-flame" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1-.5-2-1-2.5C15.5 10 17 11.5 17 14a5 5 0 0 1-10 0c0-5 4-7 5-12z"/></svg>
+                                </span>
+                                <span class="streak-number" id="streakCount">0</span>
+                            </div>
+                        </div>
+                        <div class="streak-meta">
+                            <div class="streak-head">
+                                <div class="streak-title">أيام متتالية</div>
+                                <button type="button" class="streak-info-btn" data-action="toggle-streak-info"
+                                    aria-expanded="false" aria-controls="streakDefinition" aria-label="ازاي بيتحسب الستريك؟">؟</button>
+                            </div>
+                            <p class="streak-status" id="streakToday"></p>
+                            <p class="streak-definition" id="streakDefinition" hidden>اليوم يتحسب لما تكمّل 6 مهام على الأقل من 11. اليوم اللي لسه شغال ما بيكسرش الستريك لحد ما يخلص، وحدود اليوم بتوقيت القاهرة.</p>
+                            <div class="streak-week" id="streakWeek" aria-label="آخر سبعة أيام"></div>
+                            <div class="streak-milestones" id="streakMilestones" aria-label="مراحل الستريك">
+                                <span data-milestone="7">7 أيام</span><span data-milestone="14">أسبوعين</span><span data-milestone="21">3 أسابيع</span><span data-milestone="30">شهر</span>
+                            </div>
+                            <div class="streak-longest">أطول ستريك: <strong id="streakLongest">0</strong> يوم</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Header Date & Strip -->
+                <div class="max-w-6xl mx-auto mb-4 px-2">
+                    <div class="glass-effect tracker-days-card">
+                        <div class="tracker-days-head">
+                            <div>
+                                <div class="tracker-days-title">أيام رمضان</div>
+                                <div class="tracker-days-sub">دوس على أي يوم عشان تعدّل مهامه</div>
+                            </div>
+                            <button type="button" class="tracker-today-btn" data-action="go-today">النهاردة</button>
+                        </div>
+                        <div class="tracker-strip-wrap">
+                            <div class="tracker-strip" id="daysStrip" aria-label="أيام رمضان"></div>
+                        </div>
+                        <button type="button" class="tracker-start-row" data-action="toggle-start-settings"
+                            aria-expanded="false" aria-controls="startSettings">
+                            <span>بداية رمضان: <strong id="displayStartDate">-</strong></span>
+                            <span class="tracker-start-edit">تعديل</span>
+                        </button>
+                        <div class="tracker-start-settings" id="startSettings" hidden>
+                            <p>التاريخ بيتحسب تلقائياً من تقويم أم القرى. عدّله بس لو بلدك أعلنت بداية مختلفة.</p>
+                            <div class="tracker-start-controls">
+                                <input id="ramadanStartDate" type="date" aria-label="تاريخ بداية رمضان" />
+                                <button type="button" data-action="apply-start" class="tracker-apply-btn">تطبيق</button>
+                                <button type="button" data-action="reset-start" class="tracker-reset-btn">تلقائي</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Grid -->
+                <div class="max-w-6xl mx-auto px-2 grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Daily Tasks -->
+                    <div class="glass-effect rounded-2xl p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl md:text-2xl font-bold text-ramadan-gold" id="currentDayTitle">اليوم 1 من
+                                رمضان</h3>
+                            <span class="text-gray-400 text-sm font-mono" id="currentDate"></span>
+                        </div>
+
+                        <div class="day-progress" aria-live="polite">
+                            <div class="day-progress-row">
+                                <span id="dayProgressText">أنجزت 0 من 11</span>
+                                <span class="day-progress-state" id="dayProgressState"></span>
+                            </div>
+                            <div class="day-progress-track"><div class="day-progress-bar" id="dayProgressBar"></div></div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <h4
+                                    class="font-bold text-ramadan-gold mb-3 text-sm md:text-base border-b border-ramadan-gold/20 pb-2">
+                                    <i class="fas fa-tasks ml-2"></i> المهام اليومية
+                                </h4>
+                                <div class="space-y-2">
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="prayer">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">الصلوات
+                                            المفروضة في وقتها</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="quran">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">قراءة
+                                            الورد اليومي</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="taraweeh">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">صلاة
+                                            التراويح / القيام</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4
+                                    class="font-bold text-ramadan-gold mb-3 text-sm md:text-base border-b border-ramadan-gold/20 pb-2">
+                                    <i class="fas fa-heart ml-2"></i> سنن و أذكار
+                                </h4>
+                                <div class="space-y-2">
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="sunnah">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">السنن
+                                            الرواتب</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="dhikr">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">أذكار
+                                            الصباح والمساء</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="istighfar">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">الاستغفار
+                                            (100 مرة)</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="tasbih">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">التسبيح
+                                            (100 مرة)</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="dua">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">الدعاء</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4
+                                    class="font-bold text-ramadan-gold mb-3 text-sm md:text-base border-b border-ramadan-gold/20 pb-2">
+                                    <i class="fas fa-hand-holding-heart ml-2"></i> أعمال البر
+                                </h4>
+                                <div class="space-y-2">
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="charity">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">صدقة
+                                            يومية</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="silah">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">صلة
+                                            الرحم</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+                                        <input type="checkbox"
+                                            class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer transition-all"
+                                            data-task="iftar">
+                                        <span
+                                            class="text-sm md:text-base group-hover:text-ramadan-gold transition-colors">إفطار
+                                            صائم</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4
+                                    class="font-bold text-ramadan-gold mb-3 text-sm md:text-base border-b border-ramadan-gold/20 pb-2">
+                                    <i class="fas fa-pen ml-2"></i> ملاحظات
+                                </h4>
+                                <textarea id="dayNote"
+                                    class="w-full p-4 rounded-xl bg-ramadan-dark/50 border border-ramadan-gold/20 text-white placeholder-gray-500 focus:outline-none focus:border-ramadan-gold resize-none text-sm leading-relaxed h-24"
+                                    placeholder="اكتب خواطرك أو إنجازاتك اليوم..."></textarea>
+                            </div>
+
+                            <!-- Qada Tracker (Missed Fast) -->
+                            <div class="mt-4 pt-4 border-t border-white/10">
+                                <div
+                                    class="flex items-center justify-between bg-red-900/20 p-3 rounded-lg border border-red-500/20">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="missedFastToggle"
+                                            class="accent-red-500 cursor-pointer">
+                                        <label for="missedFastToggle" class="text-sm text-red-200 cursor-pointer">لم أصم
+                                            هذا
+                                            اليوم (عذر/سفر)</label>
+                                    </div>
+                                    <span class="text-xs text-red-300 font-bold" id="qadaCountBadge">عليك 0 أيام</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Khatmah Schedule & Progress -->
+                    <div class="space-y-6">
+                        <div class="glass-effect rounded-2xl p-6">
+                            <h4
+                                class="font-bold text-ramadan-gold mb-4 text-lg border-b border-ramadan-gold/20 pb-3 flex justify-between items-center">
+                                <span><i class="fas fa-book-open ml-2"></i> جدول الختمة</span>
+                                <span class="text-xs text-gray-400 font-normal">توزيع الصفحات على الصلوات</span>
+                            </h4>
+
+                            <p class="text-gray-300 text-sm mb-4">حدد هدفك لتظهر لك خطة القراءة اليومية:</p>
+
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <button data-action="set-khatmah"
+                                    class="khatmah-btn px-3 py-2 rounded-lg bg-white/5 hover:bg-ramadan-gold/20 border border-transparent text-sm flex-1 transition-all"
+                                    data-khatmah="1">ختمة واحدة</button>
+                                <button data-action="set-khatmah"
+                                    class="khatmah-btn px-3 py-2 rounded-lg bg-white/5 hover:bg-ramadan-gold/20 border border-transparent text-sm flex-1 transition-all"
+                                    data-khatmah="2">ختمتان</button>
+                                <button data-action="set-khatmah"
+                                    class="khatmah-btn px-3 py-2 rounded-lg bg-white/5 hover:bg-ramadan-gold/20 border border-transparent text-sm flex-1 transition-all"
+                                    data-khatmah="3">3 ختمات</button>
+                            </div>
+
+                            <!-- Daily Schedule Card -->
+                            <div id="prayerSchedule" class="bg-ramadan-dark/40 rounded-xl p-4 border border-white/5">
+                                <h5 class="text-ramadan-gold font-bold mb-3 text-sm text-center">جدولك اليومي (اليوم
+                                    <span id="scheduleDayNum">1</span>)
+                                </h5>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between items-center p-2 bg-white/5 rounded">
+                                        <span>الفجر</span>
+                                        <span class="text-gray-300" id="pages-fajr">4 صفحات</span>
+                                    </div>
+                                    <div class="flex justify-between items-center p-2 bg-white/5 rounded">
+                                        <span>الظهر</span>
+                                        <span class="text-gray-300" id="pages-dhuhr">4 صفحات</span>
+                                    </div>
+                                    <div class="flex justify-between items-center p-2 bg-white/5 rounded">
+                                        <span>العصر</span>
+                                        <span class="text-gray-300" id="pages-asr">4 صفحات</span>
+                                    </div>
+                                    <div class="flex justify-between items-center p-2 bg-white/5 rounded">
+                                        <span>المغرب</span>
+                                        <span class="text-gray-300" id="pages-maghrib">4 صفحات</span>
+                                    </div>
+                                    <div class="flex justify-between items-center p-2 bg-white/5 rounded">
+                                        <span>العشاء</span>
+                                        <span class="text-gray-300" id="pages-isha">4 صفحات</span>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-white/10 text-center flex flex-col gap-2">
+                                    <p class="text-xs text-gray-400">إجمالي اليوم: <span id="totalDailyPages"
+                                            class="text-ramadan-gold font-bold">20</span> صفحة</p>
+
+                                    <!-- Smart Link -->
+                                    <button data-action="continue-reading"
+                                        class="w-full bg-ramadan-gold/10 hover:bg-ramadan-gold/20 text-ramadan-gold border border-ramadan-gold/40 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2">
+                                        <i class="fas fa-book-open"></i> أكمل القراءة من آخر وقوف
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Tracking -->
+                        <div class="glass-effect rounded-2xl p-6">
+                            <h4
+                                class="font-bold text-ramadan-gold mb-4 text-lg border-b border-ramadan-gold/20 pb-3 flex justify-between items-center">
+                                <span><i class="fas fa-chart-line ml-2"></i> تقدمي العام</span>
+                                <span class="text-xs bg-ramadan-gold/20 text-ramadan-gold px-2 py-1 rounded-full"
+                                    id="khatmahBadge">الختمة 1</span>
+                            </h4>
+
+                            <div class="mb-4">
+                                <div class="flex justify-between text-xs text-gray-400 mb-2">
+                                    <span>نسبة إنجاز الختمة الحالية</span>
+                                    <span id="khatmahPercent">0%</span>
+                                </div>
+                                <div class="h-4 bg-white/10 rounded-full overflow-hidden">
+                                    <div id="khatmahProgress"
+                                        class="h-full bg-ramadan-gold transition-all duration-500 relative"
+                                        style="width: 0%">
+                                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white/5 rounded-xl p-4">
+                                <label class="block text-xs text-gray-400 mb-2">أدخل آخر صفحة وصلت إليها:</label>
+                                <div class="flex gap-2 mb-3">
+                                    <input type="number" id="pagesReadInput"
+                                        class="flex-1 p-2 rounded bg-ramadan-dark border border-white/10 text-white text-sm focus:border-ramadan-gold"
+                                        placeholder="رقم الصفحة (1-604)">
+                                    <button data-action="save-progress"
+                                        class="px-4 py-2 bg-ramadan-gold text-ramadan-dark text-sm font-bold rounded hover:bg-white transition-colors">حفظ</button>
+                                </div>
+
+                                <div class="flex flex-col gap-2">
+                                    <p class="text-xs text-gray-500 text-center mb-2">
+                                        <span id="pagesRead">0</span> / <span id="totalPages">604</span> صفحة
+                                    </p>
+                                    <button data-action="complete-khatmah" id="completeKhatmahBtn"
+                                        class="w-full py-2 rounded border border-ramadan-gold text-ramadan-gold text-xs hover:bg-ramadan-gold hover:text-ramadan-dark transition-all hidden">
+                                        <i class="fas fa-check-circle ml-1"></i> أتممت هذه الختمة، ابدأ التالية
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Reminders -->
+                    <div class="glass-effect rounded-2xl p-6 lg:col-span-2" id="notifCard">
+                        <h4 class="font-bold text-ramadan-gold mb-2 text-lg border-b border-ramadan-gold/20 pb-3">
+                            <i class="fas fa-bell ml-2"></i> تذكيرات توصل فعلاً
+                        </h4>
+                        <p class="text-gray-300 text-sm mb-4" id="notifStatus">جارٍ فحص حالة الإشعارات…</p>
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <button type="button" id="notifEnableBtn" class="px-4 py-2 rounded-full bg-ramadan-gold text-ramadan-dark text-sm font-bold">تفعيل الإشعارات</button>
+                            <button type="button" id="notifTestBtn" class="px-4 py-2 rounded-full border border-ramadan-gold/40 text-ramadan-gold text-sm font-bold">جرّب إشعار الآن</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                            <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white/5">
+                                <span>تذكير المسار اليومي</span>
+                                <span class="flex items-center gap-2">
+                                    <input type="time" id="notifTrackerTime" value="20:00" class="bg-transparent text-white" aria-label="وقت تذكير المسار">
+                                    <input type="checkbox" id="notifTrackerToggle" class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer" checked>
+                                </span>
+                            </label>
+                            <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white/5">
+                                <span>مواقيت الصلاة</span>
+                                <input type="checkbox" id="notifPrayerToggle" class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer" checked>
+                            </label>
+                            <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white/5">
+                                <span>أذكار الصباح والمساء</span>
+                                <input type="checkbox" id="notifAdhkarToggle" class="task-checkbox appearance-none rounded border border-ramadan-gold/30 cursor-pointer" checked>
+                            </label>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-3" id="notifHint">التذكيرات بتتسلّح كل ما تفتح التطبيق، ولو اليوم اتحسب خلاص مش هنزعجك بتذكير المسار.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script src="js/tracker.js?v=nafha57"></script>
+    <div id="global-player"></div>
+</body>
+
+</html>

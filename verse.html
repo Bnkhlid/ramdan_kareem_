@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | آية عشوائية</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <section id="verse" class="inner-page py-32 min-h-screen relative overflow-hidden flex items-center justify-center">
+            <!-- Background Elements -->
+            <div class="absolute inset-0 stars opacity-30"></div>
+            <div class="absolute inset-0 islamic-pattern opacity-10"></div>
+
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="max-w-4xl mx-auto px-2">
+                    <div class="inner-title-block">
+                        <span class="inner-kicker">تدبر واعتبر</span>
+                        <h2 class="inner-title">آية عشوائية من القرآن</h2>
+                    </div>
+            <div class="font-control-slot"></div>
+
+                    <div
+                        class="verse-card glass-effect rounded-3xl p-6 md:p-8 lg:p-12 relative overflow-hidden group hover:border-ramadan-gold/30 transition-all duration-500 border border-ramadan-gold/20 shadow-2xl">
+                        <div
+                            class="absolute -top-10 -right-10 text-9xl text-white/5 font-amiri opacity-20 pointer-events-none">
+                            ❄</div>
+
+                        <div class="relative z-10 text-center">
+                            <div id="randomVerseContent" aria-live="polite">
+                                <div id="loader" class="hidden mb-6">
+                                    <div class="loader mx-auto"></div>
+                                </div>
+
+                                <blockquote
+                                    class="verse-ayah text-2xl md:text-3xl lg:text-4xl font-amiri mb-8 text-gray-100 quran-text px-2"
+                                    id="randomAyah">
+                                    جاري تحميل الآية...
+                                </blockquote>
+
+                                <div class="flex items-center justify-center gap-2 mb-8">
+                                    <div class="h-px w-12 bg-ramadan-gold/50"></div>
+                                    <div class="text-ramadan-gold font-bold text-lg md:text-xl" id="randomReference">
+                                    </div>
+                                    <div class="h-px w-12 bg-ramadan-gold/50"></div>
+                                </div>
+
+                                <div class="verse-actions">
+                                    <button type="button" onclick="loadRandomVerse()"
+                                        class="verse-next-btn rounded-full bg-ramadan-gold text-ramadan-dark font-bold hover:bg-white transition-all shadow-lg shadow-ramadan-gold/20">
+                                        <i class="fas fa-sync-alt" aria-hidden="true"></i> آية أخرى
+                                    </button>
+
+                                    <!-- Share Button -->
+                                    <button type="button" onclick="shareCurrentVerse()"
+                                        class="verse-action-btn rounded-full bg-white/10 hover:bg-white/20 text-white transition-all"
+                                        title="مشاركة" aria-label="مشاركة الآية">
+                                        <i class="fas fa-share-alt" aria-hidden="true"></i>
+                                    </button>
+
+                                    <!-- Bookmark Button -->
+                                    <button type="button" id="verseBookmarkBtn" onclick="toggleVerseBookmark()"
+                                        class="verse-action-btn rounded-full bg-white/10 hover:bg-white/20 text-white transition-all"
+                                        title="حفظ في المفضلة" aria-label="حفظ الآية في المفضلة" aria-pressed="false">
+                                        <i class="far fa-heart" id="verseBookmarkIcon" aria-hidden="true"></i>
+                                    </button>
+                                    <!-- Copy Button -->
+                                    <button type="button" onclick="copyVerse()"
+                                        class="verse-action-btn rounded-full bg-white/10 hover:bg-white/20 text-white transition-all"
+                                        title="نسخ الآية" aria-label="نسخ الآية">
+                                        <i class="fas fa-copy" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <!-- AI explain button is inserted here by js/ai-chat.js,
+                                     full-width below the action row, inside the card -->
+                                <div id="verseExplainSlot" class="verse-explain-slot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            injectNav('verse'); // Assuming 'verse' key for active state if added to menu
+            injectFooter();
+            loadRandomVerse();
+        });
+
+        var currentAyahData = null;
+        var verseRequestSeq = 0;
+
+        async function loadRandomVerse() {
+            const ayahEl = document.getElementById("randomAyah");
+            const refEl = document.getElementById("randomReference");
+            const loader = document.getElementById("loader");
+
+            // Show loader, hide text temporarily or dim it
+            ayahEl.style.opacity = "0.5";
+            if (loader) loader.classList.remove('hidden');
+            const seq = ++verseRequestSeq;
+
+            try {
+                const randomNum = Math.floor(Math.random() * 6236) + 1;
+                const res = await fetchWithTimeout(`https://api.alquran.cloud/v1/ayah/${randomNum}/quran-uthmani`);
+                const data = await res.json();
+
+                if (seq !== verseRequestSeq) return;
+                if (data.code === 200) {
+                    const ayah = data.data;
+                    currentAyahData = ayah; // Store for bookmarking
+
+                    ayahEl.textContent = `"${ayah.text}"`;
+                    refEl.textContent = `${ayah.surah.name} - الآية ${ayah.numberInSurah}`;
+                    ayahEl.style.opacity = "1";
+
+                    // Optional: Store for Copy
+                    ayahEl.dataset.text = `${ayah.text}\n[${ayah.surah.name}: ${ayah.numberInSurah}]`;
+
+                    updateBookmarkUI();
+                } else {
+                    throw new Error('API ' + data.code);
+                }
+            } catch (e) {
+                if (seq !== verseRequestSeq) return;
+                console.error(e);
+                currentAyahData = null;
+                ayahEl.textContent = "حدث خطأ أثناء تحميل الآية. يرجى المحاولة مرة أخرى.";
+                ayahEl.style.opacity = "1";
+                updateBookmarkUI();
+            } finally {
+                if (seq === verseRequestSeq && loader) loader.classList.add('hidden');
+            }
+        }
+
+        function getBookmarks() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('ramadan_bookmarks') || '[]');
+                return Array.isArray(parsed) ? parsed.filter(b => b && typeof b === 'object') : [];
+            } catch (e) { return []; }
+        }
+
+        function verseToast(icon, title) {
+            if (typeof Swal === 'undefined') return;
+            Swal.fire({
+                icon: icon,
+                title: title,
+                showConfirmButton: false,
+                timer: 1600,
+                timerProgressBar: true,
+                background: '#160227',
+                color: '#fff',
+                toast: true,
+                position: 'top'
+            });
+        }
+
+        function updateBookmarkUI() {
+            const icon = document.getElementById('verseBookmarkIcon');
+            const btn = document.getElementById('verseBookmarkBtn');
+            if (!icon || !btn) return;
+            const isBookmarked = !!currentAyahData && getBookmarks().some(b =>
+                b.type === 'quran' &&
+                Number(b.suraNumber) === Number(currentAyahData.surah.number) &&
+                Number(b.ayahNumber) === Number(currentAyahData.numberInSurah));
+            icon.className = isBookmarked ? 'fas fa-heart text-red-500' : 'far fa-heart';
+            btn.classList.toggle('is-bookmarked', isBookmarked);
+            btn.setAttribute('aria-pressed', String(isBookmarked));
+            btn.title = isBookmarked ? 'إزالة من المفضلة' : 'حفظ في المفضلة';
+            btn.setAttribute('aria-label', btn.title);
+        }
+
+        function toggleVerseBookmark() {
+            if (!currentAyahData) {
+                verseToast('info', 'استنى الآية تحمل الأول');
+                return;
+            }
+
+            let bookmarks = getBookmarks();
+            const index = bookmarks.findIndex(b =>
+                b.type === 'quran' &&
+                Number(b.suraNumber) === Number(currentAyahData.surah.number) &&
+                Number(b.ayahNumber) === Number(currentAyahData.numberInSurah));
+
+            const adding = index === -1;
+            if (adding) {
+                bookmarks.push({
+                    type: 'quran',
+                    suraNumber: currentAyahData.surah.number,
+                    suraName: currentAyahData.surah.name,
+                    ayahNumber: currentAyahData.numberInSurah,
+                    text: currentAyahData.text
+                });
+            } else {
+                bookmarks.splice(index, 1);
+            }
+
+            try {
+                localStorage.setItem('ramadan_bookmarks', JSON.stringify(bookmarks));
+            } catch (e) {
+                verseToast('error', 'معرفناش نحفظ في المفضلة');
+                return;
+            }
+            updateBookmarkUI();
+            document.dispatchEvent(new CustomEvent('bookmarksChanged'));
+            document.dispatchEvent(new CustomEvent('bookmarksSynced'));
+            verseToast('success', adding ? 'اتحفظت في المفضلة' : 'اتشالت من المفضلة');
+        }
+
+        async function copyVerse() {
+            const text = document.getElementById("randomAyah").dataset.text;
+            if (!text) {
+                verseToast('info', 'استنى الآية تحمل الأول');
+                return;
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    ta.remove();
+                    if (!ok) throw new Error('copy failed');
+                }
+                verseToast('success', 'تم النسخ');
+            } catch (e) {
+                verseToast('error', 'معرفناش ننسخ الآية');
+            }
+        }
+
+        function shareCurrentVerse() {
+            if (!currentAyahData) {
+                verseToast('info', 'استنى الآية تحمل الأول');
+                return;
+            }
+            // Format text and source
+            const text = currentAyahData.text;
+            const source = `${currentAyahData.surah.name} - آية ${currentAyahData.numberInSurah}`;
+            showShareOptions(text, source);
+        }
+    </script>
+    <div id="global-player"></div>
+</body>
+
+</html>
+

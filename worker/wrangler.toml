@@ -1,0 +1,24 @@
+name = "ramadan-ai"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# حدود المعدل (Rate limit) في KV — أنشئ الـnamespace مرة واحدة:
+#   npx wrangler kv namespace create RATE_KV
+# والصق الـid اللي هيطلع مكان REPLACE_WITH_KV_NAMESPACE_ID
+[[kv_namespaces]]
+binding = "RATE_KV"
+id = "a8be8ce96fdb45c0876448d9d0289618"
+
+[ai]
+binding = "AI"
+
+[vars]
+FIREBASE_PROJECT_ID = "ramdan-karem-8466b"
+GEMINI_MODEL = "gemini-3-flash-preview"
+CF_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+MISTRAL_MODEL = "mistral-small-latest"
+GROQ_MODEL = "openai/gpt-oss-120b"
+
+# المفاتيح أسرار فقط، عمرها ما تتحط هنا ولا في الكود:
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put GROQ_API_KEY

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | مواقيت الصلاة</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.aladhan.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&family=Scheherazade+New:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+    <style>.adhan-overlay{z-index:200 !important}</style>
+
+
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <main id="prayer" class="ref-page">
+            <div id="fontControlSlot"></div>
+            <div class="ref-title-row">
+                <div>
+                    <h2 class="ref-title">مواقيت الصلاة</h2>
+                    <div class="ref-subtitle"><i class="fas fa-location-dot"></i> <span id="locationName">جاري تحديد الموقع…</span></div>
+                </div>
+            </div>
+
+            <div id="prayerLoader" style="text-align:center;padding:44px 0;color:var(--ink-soft)">
+                <div class="loader" style="margin:0 auto 14px"></div>
+                جاري جلب المواقيت…
+            </div>
+
+            <section id="prayerCards" class="ref-card prayer-rows hidden" aria-label="مواقيت اليوم">
+                <div class="prayer-row prayer-card" id="card-Fajr">
+                    <span class="prayer-row-icon"><i class="fas fa-moon"></i></span>
+                    <span class="prayer-row-main"><span class="prayer-row-name">الفجر</span><br><span class="prayer-row-caption" id="caption-Fajr"></span></span>
+                    <span class="prayer-row-time" id="time-Fajr">--:--</span>
+                </div>
+                <div class="prayer-row prayer-card" id="card-Sunrise">
+                    <span class="prayer-row-icon"><i class="fas fa-sun"></i></span>
+                    <span class="prayer-row-main"><span class="prayer-row-name">الشروق</span><br><span class="prayer-row-caption" id="caption-Sunrise">مش صلاة</span></span>
+                    <span class="prayer-row-time" id="time-Sunrise">--:--</span>
+                </div>
+                <div class="prayer-row prayer-card" id="card-Dhuhr">
+                    <span class="prayer-row-icon"><i class="far fa-sun"></i></span>
+                    <span class="prayer-row-main"><span class="prayer-row-name">الظهر</span><br><span class="prayer-row-caption" id="caption-Dhuhr"></span></span>
+                    <span class="prayer-row-time" id="time-Dhuhr">--:--</span>
+                </div>
+                <div class="prayer-row prayer-card" id="card-Asr">
+                    <span class="prayer-row-icon"><i class="fas fa-cloud-sun"></i></span>
+                    <span class="prayer-row-main"><span class="prayer-row-name">العصر</span><br><span class="prayer-row-caption" id="caption-Asr"></span></span>
+                    <span class="prayer-row-time" id="time-Asr">--:--</span>
+                </div>
+                <div class="prayer-row prayer-card" id="card-Maghrib">
+                    <span class="prayer-row-icon"><i class="fas fa-cloud-moon"></i></span>
+                    <span class="prayer-row-main"><span class="prayer-row-name">المغرب</span><br><span class="prayer-row-caption" id="caption-Maghrib"></span></span>
+                    <span class="prayer-row-time" id="time-Maghrib">--:--</span>
+                </div>
+                <div class="prayer-row prayer-card" id="card-Isha">
+                    <span class="prayer-row-icon"><i class="fas fa-star"></i></span>
+                    <span class="prayer-row-main"><span class="prayer-row-name">العشاء</span><br><span class="prayer-row-caption" id="caption-Isha"></span></span>
+                    <span class="prayer-row-time" id="time-Isha">--:--</span>
+                </div>
+            </section>
+
+            <button type="button" class="ref-pill-btn adhan-open-btn" data-adhan-action="open"><i class="fas fa-play"></i> شاشة الأذان</button>
+
+            <div style="text-align:center;margin-top:20px">
+                <button type="button" id="prayerRefreshBtn" class="ref-outline-btn"><i class="fas fa-rotate"></i> تحديث الموقع والمواقيت</button>
+                <p class="ref-subtitle" style="margin-top:14px;line-height:1.9">المواقيت على طريقة الهيئة المصرية العامة للمساحة. لو المسجد عندك بيأذن قبل أو بعد بدقيقة، اتبع مسجدك.</p>
+            </div>
+        </main>
+        <!-- Adhan moment (reference screen) -->
+        <section id="adhanOverlay" class="adhan-overlay" role="dialog" aria-modal="true" aria-label="شاشة الأذان">
+            <button type="button" class="adhan-close" data-adhan-action="close" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
+            <div class="adhan-crescent"><i class="fas fa-moon"></i></div>
+            <div class="adhan-kicker" id="adhanKicker">حان الآن وقت أذان</div>
+            <h2 class="adhan-name" id="adhanName">الفجر</h2>
+            <div class="adhan-meta" id="adhanMeta">القاهرة</div>
+            <button type="button" class="adhan-play" id="adhanPlayBtn" data-adhan-action="toggle" aria-label="تشغيل الأذان"><i class="fas fa-play" id="adhanPlayIcon"></i></button>
+            <div class="adhan-play-caption" id="adhanCaption">اضغط لتشغيل صوت الأذان</div>
+            <button type="button" class="ref-pill-btn adhan-stop" data-adhan-action="stop"><i class="fas fa-volume-xmark"></i> إسكات الأذان</button>
+            <div class="adhan-dua-label">دعاء بعد الأذان</div>
+            <p class="adhan-dua">اللهم رب هذه الدعوة التامة، والصلاة القائمة، آتِ محمداً الوسيلة والفضيلة، وابعثه مقاماً محموداً الذي وعدته.</p>
+            <svg class="adhan-skyline" viewBox="0 0 420 70" fill="currentColor" aria-hidden="true"><path d="M0 70V52h34V38h10v-8a12 12 0 0 1 24 0v8h10v14h44V30h8V18h6v12h8v22h52V44h12a16 16 0 0 1 32 0h12v8h46V34h8V22h6v12h8v18h44V42h10v-6a10 10 0 0 1 20 0v6h10v28z"/></svg>
+            <audio id="adhanAudio" preload="none" src="https://www.islamcan.com/audio/adhan/azan1.mp3"></audio>
+        </section>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            injectNav('prayer');
+            injectFooter();
+            var slot = document.getElementById('fontControlSlot');
+            if (slot) slot.innerHTML = fontControlHTML();
+            fetchPrayerTimes();
+        });
+
+        // Shared prayer cache (same key/shape as index.html): instant render
+        // from cache (today, or yesterday as fallback), background refresh.
+        var PRAYER_CACHE_KEY = 'ramadan_prayer_cache_v1';
+        function prayerDateKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+        function readPrayerCache() {
+            try {
+                var c = JSON.parse(localStorage.getItem(PRAYER_CACHE_KEY) || 'null');
+                if (!c || !c.timings || !c.date) return null;
+                var today = new Date(); today.setHours(0, 0, 0, 0);
+                var cachedDay = new Date(c.date + 'T00:00:00');
+                var ageDays = Math.round((today - cachedDay) / 86400000);
+                if (ageDays < 0 || ageDays > 1) return null; // today or yesterday only
+                c.__ageDays = ageDays;
+                return c;
+            } catch (e) { return null; }
+        }
+        function writePrayerCache(timings, lat, lng, city, tz) {
+            try {
+                localStorage.setItem(PRAYER_CACHE_KEY, JSON.stringify({
+                    timings: timings, coords: { lat: lat, lng: lng }, city: city,
+                    date: prayerDateKey(new Date()), tz: tz || null, savedAt: Date.now()
+                }));
+            } catch (e) {}
+        }
+        function renderPrayerTimings(timings, city, tz) {
+            var now = new Date();
+            window.__prayerTimings = timings;
+            window.__prayerTz = tz || window.__prayerTz;
+            // Cached (even yesterday's) wall times are shown against today.
+            window.__prayerDate = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+            ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function (id) {
+                if (timings[id]) updateTime(id, timings[id]);
+            });
+            var locEl = document.getElementById('locationName');
+            if (locEl && city) locEl.textContent = city;
+            document.getElementById('prayerLoader')?.classList.add('hidden');
+            document.getElementById('prayerCards')?.classList.remove('hidden');
+            highlightNextPrayer(timings);
+            if (window.__prayerRefresh) clearInterval(window.__prayerRefresh);
+            window.__prayerRefresh = setInterval(() => {
+                if (!document.getElementById('prayerCards')) { clearInterval(window.__prayerRefresh); return; }
+                if (window.__prayerTimings) highlightNextPrayer(window.__prayerTimings);
+            }, 60000);
+        }
+
+        async function fetchPrayerTimes(forceLocation = false) {
+            var cache = readPrayerCache();
+            var hasCache = !!cache;
+            if (cache) {
+                // Instant render; never hide the cards while refreshing.
+                renderPrayerTimings(cache.timings, cache.city, cache.tz);
+            } else {
+                document.getElementById('prayerLoader')?.classList.remove('hidden');
+                document.getElementById('prayerCards')?.classList.add('hidden');
+            }
+            // Background refresh: geolocation first (short timeout, accept a
+            // recent cached position), then the API.
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => { getTimes(position.coords.latitude, position.coords.longitude, null, hasCache); },
+                    (error) => {
+                        console.warn("Location access denied or failed", error);
+                        if (cache && cache.coords) {
+                            // Keep showing cache; silently refresh its coords.
+                            getTimes(cache.coords.lat, cache.coords.lng, cache.city, true);
+                        } else {
+                            getTimes(30.0444, 31.2357, "القاهرة (افتراضي)", false);
+                            if (!window.__cairoFallbackShown) {
+                                window.__cairoFallbackShown = true;
+                                if (window.Swal) Swal.fire({
+                                    title: 'تنبيه',
+                                    text: 'لم نتمكن من تحديد موقعك بدقة. نعرض مواقيت القاهرة بشكل افتراضي.',
+                                    icon: 'info'
+                                });
+                            }
+                        }
+                    },
+                    { timeout: 3500, maximumAge: 600000 }
+                );
+            } else if (cache && cache.coords) {
+                getTimes(cache.coords.lat, cache.coords.lng, cache.city, true);
+            } else {
+                getTimes(30.0444, 31.2357, "القاهرة (افتراضي)", false);
+            }
+        }
+
+        async function getTimes(lat, lng, cityNameOverride, hasCache) {
+            try {
+                // Method 5 is Egyptian General Authority of Survey (Egyptian Awqaf uses this basis)
+                const date = new Date();
+                const d = date.getDate();
+                const m = date.getMonth() + 1;
+                const y = date.getFullYear();
+
+                const url = `https://api.aladhan.com/v1/timings/${d}-${m}-${y}?latitude=${lat}&longitude=${lng}&method=5`;
+                const res = await fetchWithTimeout(url);
+                const data = await res.json();
+                if (data.code !== 200) throw new Error('API ' + data.code);
+
+                const timings = data.data.timings;
+                const tz = data.data.meta?.timezone;
+                const city = cityNameOverride || "موقعك الحالي";
+                writePrayerCache(timings, lat, lng, city, tz);
+                renderPrayerTimings(timings, city, tz);
+            } catch (err) {
+                console.error(err);
+                if (hasCache || readPrayerCache()) return; // cached cards stay up
+                const loader = document.getElementById('prayerLoader');
+                if (loader) {
+                    loader.classList.remove('hidden');
+                    loader.innerHTML = '<p class="text-red-400">حدث خطأ أثناء جلب المواقيت. <button type="button" class="underline" id="prayerRetryBtn">إعادة المحاولة</button></p>';
+                    document.getElementById('prayerRetryBtn')?.addEventListener('click', () => fetchPrayerTimes(true));
+                }
+            }
+        }
+
+        function updateTime(id, timeStr) {
+            // timeStr is usually "HH:MM" (24h)
+            // Convert to 12h Arabic
+            const [fullStr] = timeStr.split(' '); // Remove (EEST) if present
+            let [h, m] = fullStr.split(':');
+            h = parseInt(h);
+            const suffix = h >= 12 ? 'م' : 'ص';
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            const el = document.getElementById(`time-${id}`);
+            if (el) el.innerHTML = `${h12}:${m}<small>${suffix}</small>`;
+        }
+
+        function highlightNextPrayer(timings) {
+            // Logic to find next prayer and add .next-prayer class
+            // Simple implementation: Compare current HH:MM with prayer times
+            const now = Date.now();
+            const pd = window.__prayerDate || { y: new Date().getFullYear(), m: new Date().getMonth() + 1, d: new Date().getDate() };
+
+            const prayers = [
+                { id: 'Fajr', time: timings.Fajr },
+                { id: 'Sunrise', time: timings.Sunrise },
+                { id: 'Dhuhr', time: timings.Dhuhr },
+                { id: 'Asr', time: timings.Asr },
+                { id: 'Maghrib', time: timings.Maghrib },
+                { id: 'Isha', time: timings.Isha }
+            ];
+
+            document.querySelectorAll('.prayer-card').forEach(c => c.classList.remove('next-prayer', 'is-next'));
+            document.querySelectorAll('[id^="caption-"]').forEach(c => { c.textContent = c.id === 'caption-Sunrise' ? 'مش صلاة' : ''; });
+
+            let found = false;
+            for (const p of prayers) {
+                const { h, m } = parsePrayerTime(p.time);
+                const instant = wallTimeToInstant(pd.y, pd.m, pd.d, h, m, window.__prayerTz);
+                if (instant > now) {
+                    document.getElementById(`card-${p.id}`)?.classList.add('next-prayer', 'is-next');
+                    var cap = document.getElementById(`caption-${p.id}`);
+                    if (cap) cap.textContent = 'الصلاة القادمة';
+                    window.__nextPrayerId = p.id;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                document.getElementById('card-Fajr')?.classList.add('next-prayer', 'is-next');
+                var capF = document.getElementById('caption-Fajr');
+                if (capF) capF.textContent = 'الصلاة القادمة';
+                window.__nextPrayerId = 'Fajr';
+            }
+        }
+
+        var ADHAN_NAMES = { Fajr: 'الفجر', Sunrise: 'الشروق', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
+        // The overlay lives inside #page-content-wrapper so SPA swaps keep it;
+        // recreate it if a swap ever dropped it.
+        function ensureAdhanOverlay() {
+            var all = document.querySelectorAll('#adhanOverlay');
+            if (all.length > 1) {
+                // A portaled copy can linger in <body> next to the wrapper's
+                // fresh one after SPA swaps: keep the wrapper's, drop extras.
+                var keep = document.querySelector('#page-content-wrapper #adhanOverlay') || all[0];
+                all.forEach(function (el) { if (el !== keep) el.remove(); });
+                return keep;
+            }
+            var overlay = document.getElementById('adhanOverlay');
+            if (overlay) return overlay;
+            var host = document.getElementById('page-content-wrapper') || document.body;
+            if (!host) return null;
+            host.insertAdjacentHTML('beforeend',
+                '<section id="adhanOverlay" class="adhan-overlay" role="dialog" aria-modal="true" aria-label="شاشة الأذان" style="z-index:200">' +
+                '<button type="button" class="adhan-close" data-adhan-action="close" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>' +
+                '<div class="adhan-crescent"><i class="fas fa-moon"></i></div>' +
+                '<div class="adhan-kicker" id="adhanKicker">حان الآن وقت أذان</div>' +
+                '<h2 class="adhan-name" id="adhanName">الفجر</h2>' +
+                '<div class="adhan-meta" id="adhanMeta">القاهرة</div>' +
+                '<button type="button" class="adhan-play" id="adhanPlayBtn" data-adhan-action="toggle" aria-label="تشغيل الأذان"><i class="fas fa-play" id="adhanPlayIcon"></i></button>' +
+                '<div class="adhan-play-caption" id="adhanCaption">اضغط لتشغيل صوت الأذان</div>' +
+                '<button type="button" class="ref-pill-btn adhan-stop" data-adhan-action="stop"><i class="fas fa-volume-xmark"></i> إسكات الأذان</button>' +
+                '<div class="adhan-dua-label">دعاء بعد الأذان</div>' +
+                '<p class="adhan-dua">اللهم رب هذه الدعوة التامة، والصلاة القائمة، آتِ محمداً الوسيلة والفضيلة، وابعثه مقاماً محموداً الذي وعدته.</p>' +
+                '<audio id="adhanAudio" preload="none" src="https://www.islamcan.com/audio/adhan/azan1.mp3"></audio></section>');
+            return document.getElementById('adhanOverlay');
+        }
+        function openAdhan() {
+            var overlay = ensureAdhanOverlay();
+            if (!overlay) return;
+            // Portal to <body> while open: #page-content-wrapper keeps a
+            // transform (pageReveal forwards), which would trap the fixed
+            // overlay under the nav/mascot stacking contexts.
+            if (overlay.parentNode !== document.body) document.body.appendChild(overlay);
+            var id = window.__nextPrayerId || 'Fajr';
+            var timings = window.__prayerTimings || {};
+            var nameEl = document.getElementById('adhanName');
+            if (nameEl) nameEl.textContent = ADHAN_NAMES[id] || id;
+            var loc = document.getElementById('locationName')?.textContent || 'القاهرة';
+            var timeText = '';
+            if (timings[id] && typeof parsePrayerTime === 'function') {
+                var t = parsePrayerTime(timings[id]);
+                var h12 = t.h % 12 === 0 ? 12 : t.h % 12;
+                timeText = ' · ' + h12 + ':' + String(t.m).padStart(2, '0') + ' ' + (t.h >= 12 ? 'م' : 'ص');
+            }
+            var metaEl = document.getElementById('adhanMeta');
+            if (metaEl) metaEl.textContent = loc + timeText;
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeAdhan() {
+            stopAdhanAudio();
+            var overlay = document.getElementById('adhanOverlay');
+            if (overlay) overlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        function setAdhanIcon(playing) {
+            var icon = document.getElementById('adhanPlayIcon');
+            if (icon) icon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+            var caption = document.getElementById('adhanCaption');
+            if (caption) caption.textContent = playing ? 'الأذان شغال دلوقتي' : 'اضغط لتشغيل صوت الأذان';
+        }
+        function toggleAdhanAudio() {
+            var audio = document.getElementById('adhanAudio');
+            if (!audio) return;
+            if (audio.paused) {
+                var p = audio.play();
+                if (p && p.then) p.then(() => setAdhanIcon(true)).catch(() => {
+                    setAdhanIcon(false);
+                    var caption = document.getElementById('adhanCaption');
+                    if (caption) caption.textContent = 'تعذر تشغيل الصوت، اتأكد من الاتصال وحاول تاني';
+                });
+                else setAdhanIcon(true);
+            } else {
+                audio.pause();
+                setAdhanIcon(false);
+            }
+        }
+        function stopAdhanAudio() {
+            var audio = document.getElementById('adhanAudio');
+            if (audio) { try { audio.pause(); audio.currentTime = 0; } catch (e) {} }
+            setAdhanIcon(false);
+        }
+        window.openAdhan = openAdhan;
+        window.closeAdhan = closeAdhan;
+        window.toggleAdhanAudio = toggleAdhanAudio;
+        window.stopAdhanAudio = stopAdhanAudio;
+        // Delegated listeners bound once (SPA re-executes this script; the
+        // handlers always act on the current DOM / window exports).
+        if (!window.__adhanListenersBound) {
+            window.__adhanListenersBound = true;
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest ? e.target.closest('[data-adhan-action]') : null;
+                if (!btn) return;
+                var action = btn.getAttribute('data-adhan-action');
+                if (action === 'open' && window.openAdhan) window.openAdhan();
+                else if (action === 'close' && window.closeAdhan) window.closeAdhan();
+                else if (action === 'toggle' && window.toggleAdhanAudio) window.toggleAdhanAudio();
+                else if (action === 'stop' && window.stopAdhanAudio) window.stopAdhanAudio();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && window.closeAdhan) window.closeAdhan();
+            });
+            window.addEventListener('spaPageUnload', function () {
+                if (window.stopAdhanAudio) window.stopAdhanAudio();
+                var overlay = document.getElementById('adhanOverlay');
+                if (overlay) {
+                    overlay.classList.remove('open');
+                    // Portaled copy: drop it so the next page's wrapper
+                    // overlay is the only one (recreated on return).
+                    if (overlay.parentNode === document.body) overlay.remove();
+                }
+                document.body.style.overflow = '';
+            });
+        }
+        document.getElementById('prayerRefreshBtn')?.addEventListener('click', () => fetchPrayerTimes(true));
+    </script>
+    <div id="global-player"></div>
+</body>
+
+</html>
+

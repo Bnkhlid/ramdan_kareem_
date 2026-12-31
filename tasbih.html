@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | السبحة</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+
+
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <main id="tasbih" class="ref-page">
+            <div id="fontControlSlot"></div>
+            <div class="ref-title-row">
+                <div>
+                    <h2 class="ref-title">المسبحة</h2>
+                    <div class="ref-subtitle">اختار الذكر والعدد، وعدّك بيتحفظ على جهازك</div>
+                </div>
+            </div>
+
+            <div class="tasbih-selectors" id="dikrSuggestions" role="group" aria-label="اختيار الذكر">
+                <button type="button" class="tasbih-selector" data-dhikr="سبحان الله" onclick="selectDhikr('سبحان الله', this)"><span>سبحان الله</span><span class="sel-meta" data-meta>٣٣</span></button>
+                <button type="button" class="tasbih-selector" data-dhikr="الحمد لله" onclick="selectDhikr('الحمد لله', this)"><span>الحمد لله</span><span class="sel-meta" data-meta>٣٣</span></button>
+                <button type="button" class="tasbih-selector" data-dhikr="الله أكبر" onclick="selectDhikr('الله أكبر', this)"><span>الله أكبر</span><span class="sel-meta" data-meta>٣٣</span></button>
+                <button type="button" class="tasbih-selector" data-dhikr="لا إله إلا الله" onclick="selectDhikr('لا إله إلا الله', this)"><span>لا إله إلا الله</span><span class="sel-meta" data-meta>٣٣</span></button>
+            </div>
+
+            <div class="tasbih-ring-wrap">
+                <button type="button" class="tasbih-ring" id="btnCount" onclick="count()" aria-label="اضغط للتسبيح">
+                    <svg viewBox="0 0 200 200" aria-hidden="true">
+                        <circle class="ring-track" cx="100" cy="100" r="92"></circle>
+                        <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="92"></circle>
+                    </svg>
+                    <span class="tasbih-ring-inner">
+                        <span class="tasbih-number" id="tasbihCount">0</span>
+                        <span class="tasbih-of" id="tasbihOf">من ٣٣</span>
+                        <span class="tasbih-name" id="tasbihName">سبحان الله</span>
+                    </span>
+                </button>
+            </div>
+
+            <div class="tasbih-actions">
+                <button type="button" class="ref-outline-btn" onclick="cycleTarget()"><i class="fas fa-plus"></i> تغيير العدد</button>
+                <button type="button" class="ref-outline-btn" onclick="reset()"><i class="fas fa-rotate-left"></i> تصفير العداد</button>
+            </div>
+            <div class="tasbih-share-row">
+                <button type="button" class="ref-outline-btn" onclick="shareScore()"><i class="fas fa-share-nodes"></i> مشاركة الإنجاز</button>
+            </div>
+            <p class="ref-subtitle" id="tasbihTotals" style="text-align:center;margin-top:14px"></p>
+
+            <section class="ref-card tasbih-hadith">
+                <p>قال النبي ﷺ: «كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم»</p>
+                <div class="src"><i class="fas fa-book"></i> رواه البخاري</div>
+            </section>
+        </main>
+    </div>
+    <div id="footer-placeholder"></div>
+    <script>
+        var c = parseInt(localStorage.getItem('tasbih_counter') || '0') || 0;
+        var tasbihTarget = parseInt(localStorage.getItem('tasbih_target') || '33') || 33;
+        var tasbihDhikr = localStorage.getItem('tasbih_dhikr') || 'سبحان الله';
+        var tasbihTotal = parseInt(localStorage.getItem('tasbih_total') || '0') || 0;
+        var tasbihRounds = parseInt(localStorage.getItem('tasbih_rounds') || '0') || 0;
+        var TARGETS = [33, 99, 100, 500, 1000];
+
+        function toArabicDigits(n) { return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+        function renderTasbih() {
+            var countEl = document.getElementById('tasbihCount');
+            if (!countEl) return;
+            countEl.textContent = c;
+            document.getElementById('tasbihOf').textContent = 'من ' + toArabicDigits(tasbihTarget);
+            document.getElementById('tasbihName').textContent = tasbihDhikr;
+            document.querySelectorAll('.tasbih-selector').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.dhikr === tasbihDhikr);
+                var meta = b.querySelector('[data-meta]');
+                if (meta) meta.textContent = b.dataset.dhikr === tasbihDhikr
+                    ? toArabicDigits(c) + ' من ' + toArabicDigits(tasbihTarget)
+                    : toArabicDigits(tasbihTarget);
+            });
+            var ring = document.getElementById('ringProgress');
+            if (ring) {
+                var circumference = 2 * Math.PI * 92;
+                var pct = tasbihTarget ? Math.min(1, c / tasbihTarget) : 0;
+                ring.style.strokeDasharray = circumference;
+                ring.style.strokeDashoffset = circumference * (1 - pct);
+            }
+            var totals = document.getElementById('tasbihTotals');
+            if (totals) totals.textContent = 'المجموع ' + toArabicDigits(tasbihTotal) + ' · خلّصت ' + toArabicDigits(tasbihRounds) + ' دورة';
+        }
+        function persistTasbih() {
+            localStorage.setItem('tasbih_counter', c);
+            localStorage.setItem('tasbih_target', tasbihTarget);
+            localStorage.setItem('tasbih_dhikr', tasbihDhikr);
+            localStorage.setItem('tasbih_total', tasbihTotal);
+            localStorage.setItem('tasbih_rounds', tasbihRounds);
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            injectNav('tasbih');
+            injectFooter();
+            var slot = document.getElementById('fontControlSlot');
+            if (slot) slot.innerHTML = fontControlHTML();
+            renderTasbih();
+        });
+        function selectDhikr(name) {
+            tasbihDhikr = name;
+            persistTasbih();
+            renderTasbih();
+        }
+        function cycleTarget() {
+            var idx = TARGETS.indexOf(tasbihTarget);
+            tasbihTarget = TARGETS[(idx + 1) % TARGETS.length];
+            if (c >= tasbihTarget) c = 0;
+            persistTasbih();
+            renderTasbih();
+        }
+        function count() {
+            c++;
+            tasbihTotal++;
+            if (c >= tasbihTarget) {
+                tasbihRounds++;
+                if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+                if (window.addActivity) addActivity('fas fa-check-circle', 'أكملت ' + tasbihTarget + ' × ' + tasbihDhikr, 'المسبحة');
+                if (window.RamadanAnalytics) RamadanAnalytics.track('tasbih_goal', { target: tasbihTarget });
+                c = 0;
+            } else if (navigator.vibrate) navigator.vibrate(10);
+            persistTasbih();
+            renderTasbih();
+        }
+        function reset() {
+            c = 0;
+            persistTasbih();
+            renderTasbih();
+        }
+        function shareScore() {
+            if (tasbihTotal === 0) {
+                Swal.fire({ title: 'تنبيه', text: 'ابدأ التسبيح أولاً قبل المشاركة!', icon: 'info', background: '#160227', color: '#fff', confirmButtonColor: '#A5DDFB' });
+                return;
+            }
+            showShareOptions('أنجزت ' + tasbihTotal + ' تسبيحة بفضل الله.', 'عبر السبحة الإلكترونية - موقع رمضان كريم');
+        }
+    </script>
+    <div id="global-player"></div>
+</body>
+
+</html>
+

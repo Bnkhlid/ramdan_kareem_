@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | الأذكار</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+
+
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <main id="adhkar" class="ref-page">
+            <div id="fontControlSlot"></div>
+            <div class="ref-title-row">
+                <div>
+                    <h2 class="ref-title">الأذكار</h2>
+                    <div class="ref-subtitle">ألا بذكر الله تطمئن القلوب</div>
+                </div>
+                <span class="session-chip">عداد الجلسة <b id="sessionCount">0</b><button type="button" onclick="resetSession()" aria-label="تصفير عداد الجلسة"><i class="fas fa-rotate-left"></i></button></span>
+            </div>
+
+            <div class="adhkar-tabs" role="tablist" aria-label="أقسام الأذكار">
+                <button type="button" class="adhkar-tab" data-cat="أذكار الصباح" onclick="showCategory('أذكار الصباح')">الصباح</button>
+                <button type="button" class="adhkar-tab" data-cat="أذكار المساء" onclick="showCategory('أذكار المساء')">المساء</button>
+                <button type="button" class="adhkar-tab" data-cat="الأذكار بعد السلام من الصلاة" onclick="showCategory('الأذكار بعد السلام من الصلاة')">بعد الصلاة</button>
+            </div>
+            <div class="adhkar-all-row">
+                <select id="categoriesList" aria-label="كل تصنيفات الأذكار" onchange="if(this.value) showCategory(this.value)">
+                    <option value="">كل التصنيفات…</option>
+                </select>
+            </div>
+
+            <div id="adhkarContent">
+                <div class="ref-card dhikr-card" style="text-align:center;color:var(--ink-faint)"><div class="loader" style="margin:18px auto"></div>جاري تحميل الأذكار…</div>
+            </div>
+        </main>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            injectNav('adhkar');
+            injectFooter();
+            var slot = document.getElementById('fontControlSlot');
+            if (slot) slot.innerHTML = fontControlHTML();
+            var sc = document.getElementById('sessionCount');
+            if (sc) sc.textContent = sessionCounter;
+            loadAdhkar();
+        });
+
+        var adhkarData = [];
+        var sessionCounter = parseInt(localStorage.getItem('adhkar_session_counter') || '0') || 0;
+        var __sc0 = document.getElementById('sessionCount');
+        if (__sc0) __sc0.textContent = sessionCounter;
+
+        async function loadAdhkar() {
+            try {
+                const res = await fetch("data/adkar.json");
+                adhkarData = await res.json();
+                renderCategories();
+            } catch (e) {
+                console.error(e);
+                const box = document.getElementById('adhkarContent');
+                if (box) box.innerHTML = '<div class="ref-card dhikr-card" style="text-align:center">فشل تحميل الأذكار. <button class="underline" onclick="loadAdhkar()">إعادة المحاولة</button></div>';
+            }
+        }
+
+        function renderCategories() {
+            const list = document.getElementById("categoriesList");
+            const categories = [...new Set(adhkarData.map(item => item.category))];
+            if (list) {
+                list.innerHTML = '<option value="">كل التصنيفات…</option>' + categories.map(cat => {
+                    const count = adhkarData.filter(a => a.category === cat).length;
+                    return `<option value="${escapeHtml(cat)}">${escapeHtml(cat)} (${count})</option>`;
+                }).join('');
+            }
+            if (categories.length > 0) showCategory(categories.includes('أذكار الصباح') ? 'أذكار الصباح' : categories[0]);
+        }
+
+        function showCategory(cat) {
+            const container = document.getElementById("adhkarContent");
+            if (!container) return;
+            document.querySelectorAll('.adhkar-tab').forEach(t => t.classList.toggle('active', t.dataset.cat === cat));
+            const select = document.getElementById('categoriesList');
+            if (select) select.value = [...select.options].some(o => o.value === cat) ? cat : '';
+            container.innerHTML = '';
+
+            const items = adhkarData.filter(a => a.category === cat);
+            if (!items.length) {
+                container.innerHTML = '<div class="ref-card dhikr-card" style="text-align:center;color:var(--ink-faint)">لا توجد أذكار في هذا القسم.</div>';
+                return;
+            }
+            items.forEach((item) => {
+                const div = document.createElement("article");
+                div.className = "ref-card dhikr-card";
+                const count = item.count || 1;
+                div.innerHTML = `
+                    <p class="dhikr-text" id="text-${item.id}">${escapeHtml(item.text)}</p>
+                    ${item.description ? `<p class="dhikr-desc">${escapeHtml(item.description)}</p>` : ''}
+                    <div class="dhikr-foot">
+                        <span class="dhikr-source" id="source-${item.id}">${escapeHtml(item.reference || '')}</span>
+                        <span class="dhikr-actions">
+                            <button type="button" onclick="openShareModal(${item.id})" class="dhikr-icon-btn" title="مشاركة" aria-label="مشاركة الذكر"><i class="fas fa-share-nodes"></i></button>
+                            <button type="button" onclick="toggleAdhkarBookmark(${item.id}, this)" class="dhikr-icon-btn" title="إضافة للمفضلة" aria-label="إضافة للمفضلة"><i class="${isBookmarked(item.id) ? 'fas fa-heart text-red-500' : 'far fa-heart'}"></i></button>
+                            <button type="button" onclick="countItem(this)" data-count="${count}" data-total="${count}" class="dhikr-count-btn" aria-label="عدّ الذكر">
+                                <span>${count}</span><i class="fas fa-repeat" style="font-size:.72em"></i>
+                            </button>
+                        </span>
+                    </div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function countItem(btn) {
+            var count = parseInt(btn.getAttribute('data-count'));
+            if (isNaN(count)) return;
+
+            if (count > 0) {
+                count--;
+                btn.setAttribute('data-count', count);
+
+                const span = btn.querySelector('span');
+                if (span) {
+                    span.textContent = count > 0 ? count : '';
+                }
+
+                sessionCounter++;
+                var scEl = document.getElementById('sessionCount');
+                if (scEl) scEl.textContent = sessionCounter;
+                localStorage.setItem('adhkar_session_counter', sessionCounter);
+
+                if (count === 0) {
+                    btn.classList.add('done');
+                    btn.innerHTML = '<i class="fas fa-check"></i> تم';
+                    btn.removeAttribute('onclick'); // Disable after finish
+
+                    // Track activity
+                    const card = btn.closest('.dhikr-card');
+                    const dhikrText = card.querySelector('p').textContent;
+                    const truncatedText = dhikrText.length > 30 ? dhikrText.substring(0, 30) + '...' : dhikrText;
+                    if (window.addActivity) {
+                        addActivity('fas fa-check-circle', `أكملت ذكر: ${truncatedText}`, 'الأذكار');
+                    }
+                    if (window.RamadanAnalytics) RamadanAnalytics.track('adhkar_complete', { session_count: sessionCounter });
+                }
+            }
+        }
+
+        function resetSession() {
+            sessionCounter = 0;
+            var scEl2 = document.getElementById('sessionCount');
+            if (scEl2) scEl2.textContent = 0;
+            localStorage.setItem('adhkar_session_counter', 0);
+        }
+
+        // --- Share & Favorites Logic ---
+
+        function openShareModal(id) {
+            const text = document.getElementById(`text-${id}`).innerText;
+            const source = document.getElementById(`source-${id}`).innerText;
+            showShareOptions(text, source);
+        }
+
+        function isBookmarked(id) {
+            const bookmarks = safeParse(localStorage.getItem('ramadan_bookmarks'), []);
+            return bookmarks.some(b => b.type === 'adhkar' && b.id === id);
+        }
+
+        function toggleAdhkarBookmark(id, btn) {
+            var bookmarks = safeParse(localStorage.getItem('ramadan_bookmarks'), []);
+            const index = bookmarks.findIndex(b => b.type === 'adhkar' && b.id === id);
+            const icon = btn.querySelector('i');
+
+            if (index > -1) {
+                // Remove
+                bookmarks.splice(index, 1);
+                icon.className = 'far fa-heart';
+                icon.classList.remove('text-red-500');
+                showToast('تم الحذف من المفضلة');
+            } else {
+                // Add
+                const item = adhkarData.find(a => a.id === id);
+                if (item) {
+                    bookmarks.push({
+                        type: 'adhkar',
+                        id: item.id,
+                        text: item.text,
+                        category: item.category,
+                        count: item.count,
+                        reference: item.reference || ''
+                    });
+                    icon.className = 'fas fa-heart text-red-500';
+                    showToast('تم الإضافة للمفضلة');
+                }
+            }
+            localStorage.setItem('ramadan_bookmarks', JSON.stringify(bookmarks));
+        }
+
+        function showToast(msg) {
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 1500,
+                timerProgressBar: true,
+                background: '#160227',
+                color: '#fff'
+            });
+            Toast.fire({ icon: 'success', title: msg });
+        }
+    </script>
+</body>
+
+</html>

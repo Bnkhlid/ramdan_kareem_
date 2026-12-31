@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+*.log
+firebase-debug.log*
+.vscode/
+node_modules/
+functions/node_modules/
+worker/node_modules/
+.firebase/
+.wrangler/
+.env
+.env.*
+!.env.example
+

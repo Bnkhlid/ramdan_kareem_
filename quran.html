@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | المصحف الشريف</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&family=Scheherazade+New:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+    <style>
+      /* End-of-ayah marker: sits inline at the end of the ayah text,
+         vertically centred on the line (cards, inline mushaf, search). */
+      .ayah-end-marker{
+        display:inline-flex;align-items:center;justify-content:center;
+        vertical-align:middle;box-sizing:border-box;flex:0 0 auto;
+        width:26px;height:26px;min-width:26px;min-height:26px;
+        margin-inline:.32em;padding:0;
+        border:1.4px solid rgba(165,221,251,.58);border-radius:50%;
+        color:#A5DDFB;font-family:'Tajawal',sans-serif;
+        font-size:11.5px;font-weight:700;line-height:1;text-align:center;
+        font-variant-numeric:tabular-nums;user-select:none;
+        position:relative;top:-1px;
+      }
+      .ayah-end-marker > span{display:block;line-height:1;transform:translateY(.5px);}
+      /* Inline heart/bookmark: compact, tight flow with the ayah */
+      .ayah-marker-unit{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;margin-inline-end:.12em}
+      .ayah-inline-actions{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin-inline-start:1px}
+      .ayah-inline-actions button{display:inline-flex;align-items:center;justify-content:center;
+        width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.04);
+        color:rgba(241,245,255,.45);font-size:10px;line-height:1;transition:all .15s}
+      .quran-inline-flow{text-align:justify;text-align-last:center;line-height:2.15 !important;word-spacing:normal;}
+      .ayah-card-actions{display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:6px;}
+      .ayah-card-actions .ayah-act-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(165,221,251,.18);color:rgba(241,245,255,.78);display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;transition:background .15s,color .15s;}
+      .ayah-card-actions .ayah-act-btn:hover{background:rgba(165,221,251,.16);color:#A5DDFB;}
+      .ayah-inline-actions button:hover{color:#A5DDFB;background:rgba(165,221,251,.14)}
+      .ayah-inline-actions button.is-favorite{color:#f87171 !important;opacity:1 !important}
+      .ayah-inline-actions button.is-last-read{color:#A5DDFB !important;opacity:1 !important}
+      button[data-action="favorite"].is-favorite{color:#f87171 !important}
+      button[data-action="last-read"].is-last-read{color:#A5DDFB !important}
+      html[data-theme="light"] .ayah-end-marker{border-color:rgba(17,17,132,.45);outline-color:rgba(17,17,132,.18);color:#111184}
+      html[data-theme="light"] .ayah-inline-actions button{background:rgba(17,17,132,.06);color:rgba(34,1,53,.5)}
+    </style>
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <section id="quran" class="inner-page py-24 min-h-screen relative overflow-hidden">
+            <!-- Background Elements -->
+            <div class="absolute inset-0 stars opacity-30"></div>
+            <div class="absolute inset-0 islamic-pattern opacity-10"></div>
+
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="inner-title-block">
+                    <span class="inner-kicker">كتاب الله الكريم</span>
+                    <h2 class="inner-title">المصحف الشريف</h2>
+                </div>
+
+                <div class="quran-container-wide">
+                    <!-- Control Bar -->
+                    <div
+                        class="glass-effect rounded-2xl p-4 mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div class="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+                            <select id="suraSelect"
+                                class="w-full md:w-64 p-3 rounded-xl bg-ramadan-dark border border-ramadan-gold/30 text-white focus:outline-none focus:border-ramadan-gold">
+                                <option value="">اختر السورة...</option>
+                            </select>
+                            <div class="relative w-full md:w-64">
+                                <input type="text" id="searchInput" placeholder="ابحث في القرآن..."
+                                    class="w-full p-3 pr-10 rounded-xl bg-ramadan-dark border border-ramadan-gold/30 text-white placeholder-gray-500 focus:outline-none focus:border-ramadan-gold"
+                                    oninput="searchQuran()">
+                                <i
+                                    class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-ramadan-gold/50"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button onclick="changeFontSize(1)"
+                                class="w-9 h-9 rounded-full bg-white/10 hover:bg-ramadan-gold/20 text-white transition-all flex items-center justify-center"
+                                title="تكبير الخط" aria-label="تكبير الخط">
+                                <i class="fas fa-plus text-xs"></i>
+                            </button>
+                            <button onclick="changeFontSize(-1)"
+                                class="w-9 h-9 rounded-full bg-white/10 hover:bg-ramadan-gold/20 text-white transition-all flex items-center justify-center"
+                                title="تصغير الخط" aria-label="تصغير الخط">
+                                <i class="fas fa-minus text-xs"></i>
+                            </button>
+                            <div class="quran-view-seg" role="tablist" aria-label="طريقة العرض">
+                                <button type="button" class="quran-view-pill is-active" data-view-mode="pages" onclick="setViewMode('pages')">صفحات</button>
+                                <button type="button" class="quran-view-pill" data-view-mode="cards" onclick="setViewMode('cards')">بطاقات</button>
+                                <button type="button" class="quran-view-pill" data-view-mode="inline" onclick="setViewMode('inline')">سرد</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="moshaf-hint">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" style="width:14px;height:14px;flex:0 0 auto"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                        <span>اضغط مطولاً على أي آية للمشاركة والتفسير</span>
+                    </div>
+
+                    <!-- Content Area -->
+                    <div id="quranContainer" class="min-h-[500px] glass-effect rounded-2xl p-6 md:p-10 relative">
+                        <div id="loading"
+                            class="absolute inset-0 flex flex-col items-center justify-center bg-ramadan-dark/80 z-10 hidden">
+                            <div class="loader mb-4"></div>
+                            <p class="text-ramadan-gold animate-pulse">جاري تحميل السورة...</p>
+                        </div>
+
+                        <div id="bismillah" class="text-center text-3xl font-amiri text-ramadan-gold mb-8 hidden">
+                            بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                        </div>
+
+                        <div id="versesContent" class="quran-text text-center" style="font-size: 26px;">
+                            <!-- Verses will be inserted here -->
+                            <div class="flex flex-col items-center justify-center h-64 text-gray-500">
+                                <i class="fas fa-book-open text-6xl mb-4 opacity-30"></i>
+                                <p class="text-xl">اختر سورة للبدء</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div id="quranBottomNav" class="flex justify-between mt-6 hidden">
+                        <button onclick="prevSura()"
+                            class="px-6 py-3 rounded-xl bg-white/5 hover:bg-ramadan-gold/20 flex items-center gap-2 transition-all">
+                            <i class="fas fa-arrow-right"></i> السورة السابقة
+                        </button>
+                        <button onclick="nextSura()"
+                            class="px-6 py-3 rounded-xl bg-white/5 hover:bg-ramadan-gold/20 flex items-center gap-2 transition-all">
+                            السورة التالية <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script>
+        var quranData = window.__quranCache || [];
+        var quranPages = window.__quranPages || null; // page 1..604 -> [{ sura, ayah }]
+        var quranReady = null;
+        var currentSuraIndex = 0;
+        var currentPageNum = 1;
+        var viewMode = (function () { try { return localStorage.getItem('ramadan_quran_view') || 'pages'; } catch (e) { return 'pages'; } })();
+
+        function buildPagesIndex() {
+            if (quranPages && quranPages[1]) return quranPages;
+            const map = {};
+            quranData.forEach(sura => {
+                (sura.ayahs || []).forEach(ayah => {
+                    const p = ayah.page || 1;
+                    if (!map[p]) map[p] = [];
+                    map[p].push({ sura, ayah });
+                });
+            });
+            quranPages = map;
+            window.__quranPages = map;
+            return map;
+        }
+
+        function syncViewPills() {
+            document.querySelectorAll('[data-view-mode]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.viewMode === viewMode);
+            });
+            const bNav = document.getElementById('quranBottomNav');
+            if (bNav) {
+                const hide = viewMode === 'pages';
+                bNav.classList.toggle('hidden', hide);
+                bNav.style.display = hide ? 'none' : 'flex';
+            }
+        }
+
+        function bootQuranPage() {
+            if (!document.getElementById('suraSelect')) return;
+            injectNav('quran');
+            injectFooter();
+            syncViewPills();
+            fetchQuran();
+        }
+        document.addEventListener("DOMContentLoaded", bootQuranPage);
+        if (!window.__quranSpaBound) {
+            window.__quranSpaBound = true;
+            window.addEventListener('spaPageLoaded', () => {
+                if (location.href.indexOf('quran.html') !== -1 || document.getElementById('suraSelect')) bootQuranPage();
+            });
+        }
+
+        function fetchQuran() {
+            if (quranReady) return quranReady;
+            const loading = document.getElementById("loading");
+            if (loading && !quranData.length) loading.classList.remove("hidden");
+            quranReady = (async () => {
+                try {
+                    if (!quranData.length) {
+                        const res = await fetchWithTimeout("https://api.alquran.cloud/v1/quran/quran-uthmani", {}, 30000);
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        const data = await res.json();
+                        quranData = data.data.surahs;
+                        window.__quranCache = quranData;
+                    }
+                    buildPagesIndex();
+                    if (document.getElementById("suraSelect")) {
+                        populateSelect();
+                        if (viewMode === 'pages') renderMoshafPage(currentPageNum || 1);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    quranReady = null;
+                    if (document.getElementById("suraSelect")) alert("فشل تحميل المصحف. يرجى التحقق من الاتصال بالإنترنت.");
+                } finally {
+                    document.getElementById("loading")?.classList.add("hidden");
+                }
+            })();
+            return quranReady;
+        }
+
+        function populateSelect() {
+            const select = document.getElementById("suraSelect");
+            if (!select || select.options.length > 1) { if (select) select.value = currentSuraIndex; return; }
+            quranData.forEach((sura, index) => {
+                const opt = document.createElement("option");
+                opt.value = index;
+                opt.textContent = `${sura.number}. ${sura.name}`;
+                select.appendChild(opt);
+            });
+
+            select.addEventListener("change", (e) => {
+                if (e.target.value !== "") loadSura(parseInt(e.target.value));
+            });
+        }
+
+        function loadSura(index) {
+            const sura = quranData[index];
+            if (!sura) return;
+            currentSuraIndex = index;
+            const sel = document.getElementById("suraSelect");
+            if (sel) sel.value = index;
+            if (sura.ayahs && sura.ayahs[0] && sura.ayahs[0].page) {
+                currentPageNum = sura.ayahs[0].page;
+            }
+            if (viewMode === 'pages') {
+                document.getElementById("bismillah").classList.add("hidden");
+                renderMoshafPage(currentPageNum);
+                return;
+            }
+            // Show Bismillah except for Tawbah (9)
+            const bismillah = document.getElementById("bismillah");
+            if (sura.number === 9) bismillah.classList.add("hidden");
+            else bismillah.classList.remove("hidden");
+            renderVerses(sura);
+        }
+
+        /* ---------- Ayah Long-Press Action Sheet (Tafsir / Share / Bookmark / Copy) ---------- */
+        function openAyahActionSheet(sura, ayah) {
+            const prev = document.getElementById('ayahActionOverlay');
+            if (prev) prev.remove();
+            const fav = isBookmarked('quran', sura.number, ayah.numberInSurah);
+            const lastRead = isLastRead(sura.number, ayah.numberInSurah);
+            const ref = `${sura.name} — آية ${ayah.numberInSurah}`;
+            const overlay = document.createElement('div');
+            overlay.id = 'ayahActionOverlay';
+            overlay.className = 'ushare-overlay';
+            const iconClose = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+            const iconAI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M19 3v4M21 5h-4"/></svg>';
+            const iconShare = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+            const iconCopy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+            const iconBook = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+            overlay.innerHTML =
+                '<div class="ushare-sheet" role="dialog" aria-modal="true" aria-label="خيارات الآية">' +
+                    '<div class="ushare-grab" aria-hidden="true"></div>' +
+                    '<div class="ushare-head">' +
+                        '<h3 class="ushare-title">' + escapeHtml(ref) + '</h3>' +
+                        '<button type="button" class="ushare-close" data-act-close aria-label="إغلاق">' + iconClose + '</button>' +
+                    '</div>' +
+                    '<div class="ushare-preview">' +
+                        '<div class="ushare-preview-text">' + escapeHtml(ayahDisplayText(sura, ayah)) + '</div>' +
+                    '</div>' +
+                    '<div class="ushare-options">' +
+                        '<button type="button" class="ushare-opt" data-ayah-opt="tafsir">' +
+                            '<span class="ushare-opt-icon">' + iconAI + '</span>' +
+                            '<span class="ushare-opt-body"><span class="ushare-opt-title">التفسير والشرح</span><span class="ushare-opt-sub">شرح مبسط للآية بالذكاء الاصطناعي</span></span>' +
+                        '</button>' +
+                        '<button type="button" class="ushare-opt" data-ayah-opt="share">' +
+                            '<span class="ushare-opt-icon">' + iconShare + '</span>' +
+                            '<span class="ushare-opt-body"><span class="ushare-opt-title">مشاركة الآية</span><span class="ushare-opt-sub">مشاركة خارجية أو إرسال لصديق أو ستوري</span></span>' +
+                        '</button>' +
+                        '<button type="button" class="ushare-opt" data-ayah-opt="fav">' +
+                            '<span class="ushare-opt-icon"><i class="' + (fav ? 'fas text-red-400' : 'far') + ' fa-heart"></i></span>' +
+                            '<span class="ushare-opt-body"><span class="ushare-opt-title">' + (fav ? 'إزالة من المفضلة' : 'حفظ في المفضلة') + '</span></span>' +
+                        '</button>' +
+                        '<button type="button" class="ushare-opt" data-ayah-opt="mark">' +
+                            '<span class="ushare-opt-icon">' + iconBook + '</span>' +
+                            '<span class="ushare-opt-body"><span class="ushare-opt-title">' + (lastRead ? 'إزالة علامة الوقف' : 'حفظ علامة القراءة هنا') + '</span></span>' +
+                        '</button>' +
+                        '<button type="button" class="ushare-opt" data-ayah-opt="copy">' +
+                            '<span class="ushare-opt-icon">' + iconCopy + '</span>' +
+                            '<span class="ushare-opt-body"><span class="ushare-opt-title">نسخ الآية</span></span>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
+            document.body.appendChild(overlay);
+            requestAnimationFrame(() => overlay.classList.add('is-open'));
+            const close = (after) => {
+                overlay.classList.remove('is-open');
+                setTimeout(() => { overlay.remove(); if (after) after(); }, 180);
+            };
+            overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+            overlay.querySelector('[data-act-close]').onclick = () => close();
+            overlay.querySelector('[data-ayah-opt="tafsir"]').onclick = () => close(() => {
+                if (window.RamadanAIChat && RamadanAIChat.explain) RamadanAIChat.explain('ayah', ayah.text, ref);
+                else location.href = 'tafsir.html';
+            });
+            overlay.querySelector('[data-ayah-opt="share"]').onclick = () => close(() => {
+                if (typeof showShareOptions === 'function') showShareOptions(ayah.text, ref);
+            });
+            overlay.querySelector('[data-ayah-opt="fav"]').onclick = () => close(() => {
+                toggleBookmark('quran', sura.number, sura.name, ayah.numberInSurah, ayah.text);
+            });
+            overlay.querySelector('[data-ayah-opt="mark"]').onclick = () => close(() => {
+                setLastRead(sura.number, sura.name, ayah.numberInSurah);
+            });
+            overlay.querySelector('[data-ayah-opt="copy"]').onclick = () => close(() => {
+                const full = `${ayah.text}\n— ${ref}`;
+                if (navigator.clipboard) navigator.clipboard.writeText(full).then(() => {
+                    if (window.Swal) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم نسخ الآية', showConfirmButton: false, timer: 1600, background: '#160227', color: '#fff' });
+                });
+            });
+        }
+
+        function renderMoshafPage(pageNum) {
+            const pages = buildPagesIndex();
+            const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
+            const entries = pages[p] || [];
+            const container = document.getElementById('versesContent');
+            if (!container || !entries.length) return;
+            currentPageNum = p;
+            const first = entries[0];
+            currentSuraIndex = first.sura.number - 1;
+            const sel = document.getElementById('suraSelect');
+            if (sel) sel.value = currentSuraIndex;
+            const bismillah = document.getElementById('bismillah');
+            if (bismillah) bismillah.classList.add('hidden');
+
+            const juz = first.ayah.juz || 1;
+            let bodyHtml = '';
+            let lastSuraNum = -1;
+            entries.forEach(({ sura, ayah }) => {
+                if (sura.number !== lastSuraNum && ayah.numberInSurah === 1) {
+                    bodyHtml += `<div class="moshaf-sura-band">${escapeHtml(sura.name)}</div>`;
+                    if (sura.number !== 1 && sura.number !== 9) {
+                        bodyHtml += `<div class="moshaf-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+                    }
+                }
+                lastSuraNum = sura.number;
+                const txt = escapeHtml(ayahDisplayText(sura, ayah));
+                bodyHtml += `<span class="moshaf-ayah-span" data-p-sura="${sura.number}" data-p-ayah="${ayah.numberInSurah}">${txt}${ayahEndMarker(ayah.numberInSurah)}</span> `;
+            });
+
+            container.className = 'quran-text';
+            container.innerHTML =
+                `<div class="moshaf-page">` +
+                    `<div class="moshaf-page-head">` +
+                        `<span>${escapeHtml(first.sura.name)}</span>` +
+                        `<span>الجزء ${juz}</span>` +
+                    `</div>` +
+                    `<div class="moshaf-page-body" style="font-size:var(--quran-font-size,1.45rem)">${bodyHtml}</div>` +
+                    `<div class="moshaf-page-foot">` +
+                        `<button type="button" class="moshaf-page-btn" onclick="renderMoshafPage(${p - 1});window.scrollTo({top:0,behavior:'smooth'});" ${p <= 1 ? 'disabled' : ''}>السابقة</button>` +
+                        `<span class="moshaf-page-num">صفحة ${p} من 604</span>` +
+                        `<button type="button" class="moshaf-page-btn" onclick="renderMoshafPage(${p + 1});window.scrollTo({top:0,behavior:'smooth'});" ${p >= 604 ? 'disabled' : ''}>التالية</button>` +
+                    `</div>` +
+                `</div>`;
+
+            container.querySelectorAll('.moshaf-ayah-span').forEach(span => {
+                const sn = parseInt(span.dataset.pSura, 10);
+                const an = parseInt(span.dataset.pAyah, 10);
+                const found = findAyah(sn, an);
+                if (!found) return;
+                setupLongPress(span, () => openAyahActionSheet(found.sura, found.ayah));
+                span.addEventListener('dblclick', () => openAyahActionSheet(found.sura, found.ayah));
+            });
+        }
+
+        function ayahDisplayText(sura, ayah) {
+            if (ayah.numberInSurah === 1 && sura.number !== 1 && sura.number !== 9) {
+                return ayah.text.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, '');
+            }
+            return ayah.text;
+        }
+
+        function ayahEndMarker(n) {
+            return '<span class="ayah-end-marker" aria-label="آية ' + n + '"><span>' + n + '</span></span>';
+        }
+        // Buttons carry only ids in data attributes (never ayah text), so no
+        // quoting can break them; one delegated listener resolves the ayah.
+        function ayahActionAttrs(action, suraNumber, suraName, ayahNumber) {
+            return 'data-action="' + action + '" data-sura-number="' + suraNumber +
+                '" data-sura-name="' + escapeHtml(suraName) + '" data-ayah-number="' + ayahNumber + '"';
+        }
+        function findAyah(suraNumber, ayahNumber) {
+            var sura = quranData[suraNumber - 1];
+            if (!sura) return null;
+            var ayah = sura.ayahs[ayahNumber - 1];
+            return ayah ? { sura: sura, ayah: ayah } : null;
+        }
+        function ensureAyahDelegation() {
+            var container = document.getElementById('versesContent');
+            if (!container || container.dataset.ayahDelegated) return;
+            container.dataset.ayahDelegated = '1';
+            container.addEventListener('click', function (e) {
+                var btn = e.target.closest ? e.target.closest('[data-action]') : null;
+                if (!btn || !container.contains(btn)) return;
+                var action = btn.getAttribute('data-action');
+                var suraNumber = parseInt(btn.getAttribute('data-sura-number'), 10);
+                var ayahNumber = parseInt(btn.getAttribute('data-ayah-number'), 10);
+                if (action === 'open-sura') {
+                    var idx = parseInt(btn.getAttribute('data-sura-index'), 10);
+                    var input = document.getElementById('searchInput');
+                    if (input) input.value = '';
+                    if (!isNaN(idx)) loadSura(idx);
+                    return;
+                }
+                e.stopPropagation();
+                var found = findAyah(suraNumber, ayahNumber);
+                var suraName = btn.getAttribute('data-sura-name') || (found ? found.sura.name : '');
+                var ayahText = found ? found.ayah.text : '';
+                if (action === 'share') {
+                    if (typeof showShareOptions === 'function') showShareOptions(ayahText, suraName + ' - آية ' + ayahNumber);
+                } else if (action === 'favorite') {
+                    toggleBookmark('quran', suraNumber, suraName, ayahNumber, ayahText);
+                } else if (action === 'last-read') {
+                    setLastRead(suraNumber, suraName, ayahNumber);
+                }
+            });
+        }
+
+        function renderVerses(sura) {
+            const container = document.getElementById("versesContent");
+            ensureAyahDelegation();
+            container.innerHTML = "";
+
+            if (viewMode === 'cards') {
+                container.className = "quran-text text-center space-y-6"; // Ensure vertical spacing
+                sura.ayahs.forEach(ayah => {
+                    // Start of card
+                    const div = document.createElement("div");
+                    div.className = "ayah-card relative group hover:bg-white/5 transition-colors"; // Styles from CSS
+
+                    // Verse text
+                    // Verse text
+                    const fav = isBookmarked('quran', sura.number, ayah.numberInSurah);
+                    const lastRead = isLastRead(sura.number, ayah.numberInSurah);
+                    div.setAttribute('data-ai-explain', '1');
+                    div.innerHTML = `
+                        <div class="leading-loose mb-3 text-white group-hover:text-ramadan-gold transition-colors select-none px-2 text-center font-amiri" style="font-size:var(--quran-font-size,1.5rem)" id="ayah-text-${ayah.numberInSurah}">${escapeHtml(ayahDisplayText(sura, ayah))}${ayahEndMarker(ayah.numberInSurah)}</div>
+                        <div class="ayah-card-actions">
+                            <button type="button" ${ayahActionAttrs('share', sura.number, sura.name, ayah.numberInSurah)}
+                                    class="ayah-act-btn" title="مشاركة" aria-label="مشاركة الآية">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                            <button type="button" ${ayahActionAttrs('favorite', sura.number, sura.name, ayah.numberInSurah)}
+                                    class="ayah-act-btn${fav ? ' is-favorite' : ''}"
+                                    id="bm-quran-${sura.number}-${ayah.numberInSurah}" title="حفظ في المفضلة" aria-label="حفظ في المفضلة" aria-pressed="${fav}">
+                                <i class="${fav ? 'fas' : 'far'} fa-heart"></i>
+                            </button>
+                            <button type="button" ${ayahActionAttrs('last-read', sura.number, sura.name, ayah.numberInSurah)}
+                                    class="ayah-act-btn${lastRead ? ' is-last-read' : ''}"
+                                    id="last-read-btn-${sura.number}-${ayah.numberInSurah}" title="علامة القراءة (توقف هنا)" aria-label="علامة القراءة" aria-pressed="${lastRead}">
+                                <i class="${lastRead ? 'fas' : 'far'} fa-bookmark"></i>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+
+                    // Setup Long Press -> Ayah Action Sheet (Tafsir + Share + Bookmark + Copy)
+                    const textDiv = div.querySelector(`#ayah-text-${ayah.numberInSurah}`);
+                    setupLongPress(textDiv, () => openAyahActionSheet(sura, ayah));
+                });
+            } else {
+                // Inline View (Mushaf Style — pure text + end-of-ayah marker; heart/bookmark via long-press)
+                container.className = "quran-text quran-inline-flow px-2 md:px-10";
+                let html = "";
+                sura.ayahs.forEach(ayah => {
+                    html += '<span class="inline hover:text-ramadan-gold transition-colors duration-200 cursor-pointer select-none"' +
+                        ' title="آية ' + ayah.numberInSurah + '" id="inline-ayah-' + ayah.numberInSurah + '">' +
+                        escapeHtml(ayahDisplayText(sura, ayah)) +
+                        ayahEndMarker(ayah.numberInSurah) + '</span> ';
+                });
+                container.innerHTML = html;
+
+                // Attach Long Press for Inline Mode -> Ayah Action Sheet
+                sura.ayahs.forEach(ayah => {
+                    const span = document.getElementById(`inline-ayah-${ayah.numberInSurah}`);
+                    if (span) {
+                        setupLongPress(span, () => openAyahActionSheet(sura, ayah));
+                        span.addEventListener('dblclick', () => openAyahActionSheet(sura, ayah));
+                    }
+                });
+            }
+        }
+
+        function setViewMode(mode) {
+            viewMode = (mode === 'cards' || mode === 'inline') ? mode : 'pages';
+            try { localStorage.setItem('ramadan_quran_view', viewMode); } catch (e) {}
+            syncViewPills();
+            if (!quranData.length) return;
+            if (viewMode === 'pages') renderMoshafPage(currentPageNum || (quranData[currentSuraIndex]?.ayahs?.[0]?.page) || 1);
+            else renderVerses(quranData[currentSuraIndex]);
+        }
+
+        function toggleViewMode() {
+            const next = viewMode === 'pages' ? 'cards' : viewMode === 'cards' ? 'inline' : 'pages';
+            setViewMode(next);
+        }
+
+        function changeFontSize(delta) {
+            const el = document.getElementById("versesContent");
+            const current = parseInt(el.style.getPropertyValue('--quran-font-size')) || 24;
+            const newSize = Math.max(16, Math.min(60, current + delta));
+            el.style.setProperty('--quran-font-size', newSize + 'px');
+            el.style.fontSize = newSize + "px";
+        }
+
+        function nextSura() {
+            if (currentSuraIndex < 113) loadSura(currentSuraIndex + 1);
+        }
+
+        function prevSura() {
+            if (currentSuraIndex > 0) loadSura(currentSuraIndex - 1);
+        }
+
+
+        var searchTimeout;
+
+        function searchQuran() {
+            clearTimeout(searchTimeout);
+
+            // Debounce for 300ms
+            searchTimeout = setTimeout(() => {
+                performSearch();
+            }, 300);
+        }
+
+        function performSearch() {
+            const query = normalizeArabic(document.getElementById('searchInput').value);
+
+            if (!query) {
+                // If search is empty, show current sura
+                if (quranData[currentSuraIndex]) {
+                    renderVerses(quranData[currentSuraIndex]);
+                }
+                return;
+            }
+
+            // Search through all surahs and ayahs
+            const results = [];
+            const MAX_RESULTS = 50; // Limit results to prevent crash
+
+            // Use a simple loop for performance to break early if needed
+            // But we want to search everything? No, let's just find first 50 matches
+
+            let count = 0;
+
+            for (let sIndex = 0; sIndex < quranData.length; sIndex++) {
+                const sura = quranData[sIndex];
+                if (count >= MAX_RESULTS) break;
+
+                for (let aIndex = 0; aIndex < sura.ayahs.length; aIndex++) {
+                    const ayah = sura.ayahs[aIndex];
+                    const normalizedAyah = normalizeArabic(ayah.text);
+
+                    if (normalizedAyah.includes(query)) {
+                        results.push({
+                            suraIndex: sIndex,
+                            suraName: sura.name,
+                            suraNumber: sura.number,
+                            ayahNumber: ayah.numberInSurah,
+                            ayahText: ayah.text
+                        });
+                        count++;
+                        if (count >= MAX_RESULTS) break;
+                    }
+                }
+            }
+
+            // Display results
+            const container = document.getElementById('versesContent');
+            const bismillah = document.getElementById('bismillah');
+            bismillah.classList.add('hidden');
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-64 text-gray-500">
+                        <i class="fas fa-search text-6xl mb-4 opacity-30"></i>
+                        <p class="text-xl">لا توجد نتائج للبحث عن "${escapeHtml(document.getElementById('searchInput').value)}"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Show results
+            ensureAyahDelegation();
+            container.className = "quran-text text-center space-y-6";
+            let resultsHTML = `
+                <div class="mb-6 p-4 bg-ramadan-gold/10 rounded-xl border border-ramadan-gold/30">
+                    <p class="text-ramadan-gold font-bold">
+                        <i class="fas fa-check-circle ml-2"></i>
+                        تم العثور على ${results.length}${results.length >= MAX_RESULTS ? '+' : ''} نتيجة
+                    </p>
+                </div>
+            `;
+
+            results.forEach(result => {
+                // Highlight the search term logic...
+                // Only reconstruct the needed improvements
+
+                const normalizedText = normalizeArabic(result.ayahText);
+                const queryIndex = normalizedText.indexOf(query);
+
+                let highlightedText = escapeHtml(result.ayahText);
+
+                if (queryIndex !== -1) {
+                    // Find the actual word in the original text
+                    // Simple heuristic: map indices roughly or just highlight matching words if possible
+                    // Re-using the complex logic from before but cleaner or simplified? 
+                    // Let's stick to the existing logic which was fine, just copying it here.
+
+                    let charCount = 0;
+                    let startIndex = 0;
+                    for (let i = 0; i < result.ayahText.length; i++) {
+                        // Check if char is not a diacritic
+                        if (!/[\u064B-\u065F\u0670]/.test(result.ayahText[i])) {
+                            if (charCount === queryIndex) {
+                                startIndex = i;
+                                break;
+                            }
+                            charCount++;
+                        }
+                    }
+
+                    // Find end index
+                    charCount = 0;
+                    let endIndex = startIndex;
+                    for (let i = startIndex; i < result.ayahText.length; i++) {
+                        if (!/[\u064B-\u065F\u0670]/.test(result.ayahText[i])) {
+                            charCount++;
+                            if (charCount > query.length) break;
+                        }
+                        endIndex = i;
+                    }
+
+                    const before = result.ayahText.substring(0, startIndex);
+                    const match = result.ayahText.substring(startIndex, endIndex + 1);
+                    const after = result.ayahText.substring(endIndex + 1);
+
+                    highlightedText = `${escapeHtml(before)}<mark class="bg-ramadan-gold/30 text-white rounded px-1">${escapeHtml(match)}</mark>${escapeHtml(after)}`;
+                }
+
+                const fav = isBookmarked('quran', result.suraNumber, result.ayahNumber);
+                const lastRead = isLastRead(result.suraNumber, result.ayahNumber);
+                resultsHTML += `
+                <div class="ayah-card relative group hover:bg-white/5 transition-colors cursor-pointer"
+                     data-action="open-sura" data-sura-index="${result.suraIndex}">
+                    <div class="text-xs text-ramadan-gold mb-2 font-bold">
+                        ${escapeHtml(result.suraName)} - آية ${result.ayahNumber}
+                    </div>
+                    <div class="leading-loose mb-4 text-white group-hover:text-ramadan-gold transition-colors">${highlightedText}${ayahEndMarker(result.ayahNumber)}</div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-2 pt-3 border-t border-white/10">
+                        <button type="button" ${ayahActionAttrs('share', result.suraNumber, result.suraName, result.ayahNumber)}
+                                class="w-9 h-9 rounded-full bg-white/5 hover:bg-ramadan-gold/20 text-gray-400 hover:text-ramadan-gold transition-colors flex items-center justify-center"
+                                title="مشاركة" aria-label="مشاركة الآية">
+                            <i class="fas fa-share-alt"></i>
+                        </button>
+                        <button type="button" ${ayahActionAttrs('favorite', result.suraNumber, result.suraName, result.ayahNumber)}
+                                class="w-9 h-9 rounded-full bg-white/5 hover:bg-ramadan-gold/20 text-gray-400 hover:text-red-500 transition-colors flex items-center justify-center${fav ? ' is-favorite' : ''}"
+                                id="bm-quran-${result.suraNumber}-${result.ayahNumber}" title="حفظ في المفضلة" aria-label="حفظ في المفضلة" aria-pressed="${fav}">
+                            <i class="${fav ? 'fas' : 'far'} fa-heart"></i>
+                        </button>
+                        <button type="button" ${ayahActionAttrs('last-read', result.suraNumber, result.suraName, result.ayahNumber)}
+                                class="w-9 h-9 rounded-full bg-white/5 hover:bg-ramadan-gold/20 text-gray-400 hover:text-ramadan-gold transition-colors flex items-center justify-center${lastRead ? ' is-last-read' : ''}"
+                                id="last-read-btn-${result.suraNumber}-${result.ayahNumber}" title="علامة القراءة" aria-label="علامة القراءة" aria-pressed="${lastRead}">
+                            <i class="${lastRead ? 'fas' : 'far'} fa-bookmark"></i>
+                        </button>
+                        <div class="flex-1"></div>
+                        <div class="text-xs text-gray-400">
+                            <i class="fas fa-hand-pointer ml-1"></i>
+                            اضغط للذهاب إلى السورة
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = resultsHTML;
+        }
+        // --- Bookmark Logic ---
+        function getBookmarks() {
+            try { return JSON.parse(localStorage.getItem('ramadan_bookmarks') || '[]'); } catch (e) { return []; }
+        }
+
+        function isBookmarked(type, id1, id2) {
+            const bookmarks = getBookmarks();
+            if (type === 'quran') {
+                return bookmarks.some(b => b.type === 'quran' && b.suraNumber === id1 && b.ayahNumber === id2);
+            }
+            return false;
+        }
+
+        function toggleBookmark(type, id1, name, id2, text) {
+            let bookmarks = getBookmarks();
+            const index = bookmarks.findIndex(b => b.type === 'quran' && b.suraNumber === id1 && b.ayahNumber === id2);
+            const nowSaved = index === -1;
+            if (nowSaved) bookmarks.push({ type, suraNumber: id1, suraName: name, ayahNumber: id2, text });
+            else bookmarks.splice(index, 1);
+            try {
+                localStorage.setItem('ramadan_bookmarks', JSON.stringify(bookmarks));
+            } catch (e) {
+                console.warn('Could not save bookmark', e);
+                return false;
+            }
+            // Visual toggle on every matching button (card / inline / search).
+            document.querySelectorAll('[data-action="favorite"][data-sura-number="' + id1 + '"][data-ayah-number="' + id2 + '"]')
+                .forEach(function (btn) {
+                    btn.classList.toggle('is-favorite', nowSaved);
+                    btn.setAttribute('aria-pressed', nowSaved ? 'true' : 'false');
+                    const icon = btn.querySelector('i');
+                    if (icon) icon.className = (nowSaved ? 'fas' : 'far') + ' fa-heart' +
+                        (btn.closest('.ayah-inline-actions') ? '' : ' text-lg');
+                });
+            return nowSaved;
+        }
+
+        // --- Last Read Logic ---
+        function setLastRead(suraNum, suraName, ayahNum) {
+            const data = { suraNumber: suraNum, suraName: suraName, ayahNumber: ayahNum, timestamp: new Date() };
+            try { localStorage.setItem('ramadan_last_read', JSON.stringify(data)); } catch (e) {}
+
+            document.querySelectorAll('[data-action="last-read"]').forEach(function (btn) {
+                const active = parseInt(btn.getAttribute('data-sura-number'), 10) === suraNum &&
+                    parseInt(btn.getAttribute('data-ayah-number'), 10) === ayahNum;
+                btn.classList.toggle('is-last-read', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = (active ? 'fas' : 'far') + ' fa-bookmark' +
+                    (btn.closest('.ayah-inline-actions') ? '' : ' text-lg');
+            });
+
+            if (window.Swal) Swal.fire({
+                title: 'تم الحفظ',
+                text: `تم وضع العلامة عند ${suraName} آية ${ayahNum}`,
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false,
+                toast: true,
+                position: 'top-end',
+                background: '#160227', color: '#fff'
+            });
+        }
+
+        function isLastRead(suraNum, ayahNum) {
+            let saved = null; try { saved = JSON.parse(localStorage.getItem('ramadan_last_read')); } catch (e) {}
+            if (!saved) return false;
+            return saved.suraNumber === suraNum && saved.ayahNumber === ayahNum;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Check for smart link from Tracker
+            const openSurah = sessionStorage.getItem('open_surah_on_load');
+            if (openSurah) {
+                // Clear it so it doesn't persist
+                sessionStorage.removeItem('open_surah_on_load');
+
+                fetchQuran().then(() => {
+                    // loadSura takes index (0-based)
+                    if (typeof loadSura === 'function') {
+                        loadSura(parseInt(openSurah) - 1);
+                        if (window.Swal) Swal.fire({
+                            title: 'مرحباً بعودتك',
+                            text: 'تم توجيهك لآخر سورة كنت تقرأها',
+                            icon: 'success',
+                            timer: 1500,
+                            showConfirmButton: false,
+                            position: 'top-end',
+                            toast: true,
+                            background: '#160227', color: '#fff'
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+    <div id="global-player"></div>
+</body>
+
+</html>
+

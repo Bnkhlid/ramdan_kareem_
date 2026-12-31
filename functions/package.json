@@ -1,0 +1,10 @@
+{
+  "name": "ramadan-kareem-functions",
+  "description": "Firebase Cloud Functions blueprint for server-side FCM & timezone-aware prayer notifications (requires Blaze plan)",
+  "engines": { "node": "20" },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.0.0"
+  }
+}

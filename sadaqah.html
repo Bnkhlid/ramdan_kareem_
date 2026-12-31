@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+    <meta name="description" content="صمم بطاقة صدقة جارية عن روح من تحب وشاركها لنيال الثواب" />
+    <title>رمضان كريم | صدقة جارية</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕋</text></svg>" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+    <script>
+        if (window.tailwind) tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ramadan-gold': '#A5DDFB',
+                        'ramadan-dark': '#160227',
+                        'ramadan-accent': '#A5DDFB',
+                    },
+                    fontFamily: {
+                        'amiri': ['Amiri', 'serif'],
+                        'tajawal': ['Tajawal', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal overflow-x-hidden selection:bg-ramadan-gold/30">
+
+    <!-- Nav Placeholder -->
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <main class="ref-page" style="max-width:560px">
+            <div id="fontControlSlot"></div>
+            <div class="ref-title-row">
+                <div>
+                    <h2 class="ref-title">صدقة للميت</h2>
+                    <div class="ref-subtitle">رابط يتشارك · بطاقة صدقة جارية</div>
+                </div>
+            </div>
+            <p class="ref-subtitle" style="margin:0 2px 16px;line-height:1.9;font-size:.9em">اكتب اسم المتوفى، واعمل رابط وبطاقة تبعتهم لأهله وأصحابه، فيقرأوا الأدعية ويسبّحوا ويستغفروا، والثواب يوصله بإذن الله.</p>
+
+            <section class="ref-card sadaqah-form" aria-label="إنشاء صدقة جارية">
+                <label class="field-label" for="deceasedName">اسم المتوفى</label>
+                <input type="text" id="deceasedName" placeholder="اكتب الاسم هنا…" class="field-input" oninput="updateSadaqahPreview()">
+
+                <span class="field-label" style="margin-top:20px">الأدعية تكون بصيغة</span>
+                <div class="gender-segmented" role="radiogroup" aria-label="صيغة الدعاء">
+                    <label class="gender-option">
+                        <input type="radio" name="gender" value="male" checked onchange="updateSadaqahPreview()">
+                        <span>ذكر</span>
+                    </label>
+                    <label class="gender-option">
+                        <input type="radio" name="gender" value="female" onchange="updateSadaqahPreview()">
+                        <span>أنثى</span>
+                    </label>
+                </div>
+                <p class="field-note">تقدر تغيّر الصيغة في أي وقت، والبطاقة والرابط هيتحدثوا على طول.</p>
+
+                <span class="field-label" style="margin-top:22px">اختر نوع المحتوى</span>
+                <div class="sadaqah-tabs">
+                    <button type="button" onclick="renderCategoryOptions('duas')" id="tab-duas" class="sadaqah-tab active">أدعية</button>
+                    <button type="button" onclick="renderCategoryOptions('hadiths')" id="tab-hadiths" class="sadaqah-tab">أحاديث</button>
+                    <button type="button" onclick="renderCategoryOptions('verses')" id="tab-verses" class="sadaqah-tab">آيات قرآنية</button>
+                    <button type="button" onclick="renderCategoryOptions('custom')" id="tab-custom" class="sadaqah-tab">دعاء خاص</button>
+                </div>
+                <div id="contentOptions" class="grid grid-cols-1 gap-2 max-h-[260px] overflow-y-auto custom-scrollbar" style="padding:2px"></div>
+                <div id="customTextContainer" class="hidden">
+                    <label class="field-label" for="customSadaqahText">دعاء خاص (اختياري)</label>
+                    <textarea id="customSadaqahText" rows="4" maxlength="300" placeholder="اكتب دعاءك هنا…" class="field-input custom-scrollbar" oninput="updateSadaqahPreview()"></textarea>
+                    <p class="field-note">بحد أقصى ٣٠٠ حرف، وهيتنسق تلقائياً على البطاقة.</p>
+                </div>
+
+                <button type="button" class="ref-pill-btn create-link-btn" onclick="createSadaqahLink()"><i class="fas fa-link"></i> إنشاء رابط الصدقة</button>
+
+                <div id="sadaqahLinkBox" class="link-box hidden">
+                    <code id="sadaqahLinkText"></code>
+                    <div class="link-actions">
+                        <button type="button" onclick="copySadaqahLink()"><i class="far fa-copy"></i> نسخ</button>
+                        <button type="button" onclick="shareSadaqahLink()"><i class="fas fa-share-nodes"></i> مشاركة</button>
+                        <button type="button" onclick="previewSadaqahLink()"><i class="far fa-eye"></i> معاينة</button>
+                    </div>
+                </div>
+            </section>
+
+            <section style="margin-top:26px">
+                <div class="times-head" style="margin-top:0">
+                    <h3 class="times-title">معاينة البطاقة</h3>
+                    <span class="times-hijri">معاينة حية</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center">
+                    <div class="ref-card" style="overflow:hidden;border-radius:28px;line-height:0">
+                        <canvas id="sadaqahCanvas" width="1080" height="1920" style="width:min(340px,86vw);height:auto"></canvas>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;margin-top:18px">
+                        <span class="ref-subtitle">النمط</span>
+                        <button type="button" onclick="setSadaqahTemplate('solemn')" class="template-btn template-dot is-active" style="background:#160227" aria-label="نمط ليلي"></button>
+                        <button type="button" onclick="setSadaqahTemplate('elegant')" class="template-btn template-dot" style="background:#220135" aria-label="نمط بنفسجي"></button>
+                        <button type="button" onclick="setSadaqahTemplate('peaceful')" class="template-btn template-dot" style="background:#111184" aria-label="نمط أزرق"></button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:18px">
+                        <button type="button" onclick="downloadSadaqahCard()" class="ref-pill-btn" style="padding:14px"><i class="fas fa-download"></i> تحميل البطاقة</button>
+                        <button type="button" onclick="shareSadaqahCard()" class="ref-outline-btn" style="padding:14px"><i class="fas fa-share-nodes"></i> مشاركة البطاقة</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer Placeholder -->
+    <div id="footer-placeholder"></div>
+
+    <script src="js/sadaqah.js?v=nafha57"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            injectNav('sadaqah');
+            injectFooter();
+            var slot = document.getElementById('fontControlSlot');
+            if (slot) slot.innerHTML = fontControlHTML();
+
+            // Define tab switcher before initSadaqahDesigner calls renderCategoryOptions('duas')
+            window.renderCategoryOptions = (category) => {
+                document.querySelectorAll('.sadaqah-tab').forEach(t => t.classList.remove('active'));
+                const tabEl = document.getElementById(`tab-${category}`);
+                if (tabEl) tabEl.classList.add('active');
+                if (typeof window.renderCategoryOptionsInJS === 'function') {
+                    window.renderCategoryOptionsInJS(category);
+                }
+            };
+            if (typeof initSadaqahDesigner === 'function') setTimeout(initSadaqahDesigner, 30);
+        });
+    </script>
+</body>
+
+</html>
+

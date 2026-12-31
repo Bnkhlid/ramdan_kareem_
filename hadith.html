@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | الأحاديث</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <section id="hadith" class="inner-page py-24 min-h-screen relative overflow-hidden">
+            <div class="absolute inset-0 stars opacity-30"></div>
+            <div class="absolute inset-0 islamic-pattern opacity-10"></div>
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="inner-title-block">
+                    <span class="inner-kicker">سنة النبي ﷺ</span>
+                    <h2 class="inner-title">الأحاديث النبوية</h2>
+                </div>
+            <div class="font-control-slot"></div>
+
+                <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+                    <!-- Filters -->
+                    <div class="lg:w-1/4 space-y-3">
+                        <button onclick="loadCategory('bukhari')"
+                            class="w-full p-4 rounded-xl glass-effect text-right hover:border-ramadan-gold border border-transparent transition-all flex items-center justify-between group active-category"
+                            id="btn-bukhari">
+                            <span class="font-bold">صحيح البخاري</span>
+                            <i class="fas fa-book text-gray-500 group-hover:text-ramadan-gold transition-colors"></i>
+                        </button>
+                        <button onclick="loadCategory('muslim')"
+                            class="w-full p-4 rounded-xl glass-effect text-right hover:border-ramadan-gold border border-transparent transition-all flex items-center justify-between group"
+                            id="btn-muslim">
+                            <span class="font-bold">صحيح مسلم</span>
+                            <i class="fas fa-book-open text-gray-500 group-hover:text-ramadan-gold transition-colors"></i>
+                        </button>
+
+                        <div class="hadith-search-bar glass-effect">
+                            <label for="searchInput" class="hadith-search-label">البحث في المتن</label>
+                            <div class="relative flex-1 min-w-0">
+                                <input type="text" id="searchInput" placeholder="اكتب كلمة للبحث..."
+                                    class="hadith-search-input">
+                                <svg class="hadith-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                            </div>
+                            <span id="hadithSearchCount" class="hadith-search-count"></span>
+                        </div>
+                        
+                        <div id="systemStatus" class="mt-4 p-3 rounded-lg bg-white/5 border border-white/5 text-[10px] text-gray-500 font-mono hidden">
+                            <!-- Debug status info -->
+                        </div>
+                    </div>
+
+                    <!-- Content Area -->
+                    <div class="lg:w-3/4 flex flex-col">
+                         <div id="loadingOverlay" class="hidden flex flex-col items-center justify-center py-20 glass-effect rounded-2xl border border-ramadan-gold/10">
+                            <div class="relative w-20 h-20 mb-6">
+                                <div class="absolute inset-0 border-4 border-ramadan-gold/20 rounded-full"></div>
+                                <div class="absolute inset-0 border-4 border-ramadan-gold border-t-transparent rounded-full animate-spin"></div>
+                                <i class="fas fa-book-quran absolute inset-0 flex items-center justify-center text-ramadan-gold text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">جاري تحميل البيانات</h3>
+                            <p id="loadingMsg" class="text-gray-400 text-sm animate-pulse">يتم الآن جلب الأحاديث من الخادم...</p>
+                            <div class="mt-4 px-4 py-1 rounded-full bg-ramadan-gold/10 text-[10px] text-ramadan-gold border border-ramadan-gold/20" id="progressIndicator">
+                                انتظر قليلاً...
+                            </div>
+                        </div>
+
+                        <div class="hadith-toolbar">
+                            <div class="quran-view-seg" role="tablist" aria-label="طريقة عرض الأحاديث">
+                                <button type="button" class="quran-view-pill is-active" id="hadithViewCards" onclick="setHadithViewMode('cards')">بطاقات</button>
+                                <button type="button" class="quran-view-pill" id="hadithViewPages" onclick="setHadithViewMode('pages')">صفحات</button>
+                            </div>
+                            <div id="hadithJumpWrap" class="hidden flex items-center gap-2 text-xs text-gray-300">
+                                <label for="hadithJumpInput">صفحة:</label>
+                                <input type="number" id="hadithJumpInput" min="1" class="hadith-jump-input" onkeydown="if(event.key==='Enter')jumpHadithPage(this.value)">
+                                <button type="button" onclick="jumpHadithPage(document.getElementById('hadithJumpInput').value)" class="px-2.5 py-1 rounded-full bg-white/10 text-ramadan-gold font-bold">انتقل</button>
+                            </div>
+                        </div>
+
+                        <div id="hadithContainer" class="hadith-list space-y-3">
+                            <!-- Hadiths will appear here -->
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="emptyState" class="hidden text-center py-20 glass-effect rounded-2xl border border-white/5">
+                            <i class="fas fa-info-circle text-gray-600 text-5xl mb-4"></i>
+                            <h3 class="text-xl font-bold text-gray-400">لا توجد أحاديث لعرضها</h3>
+                            <p class="text-gray-500 mt-2">جرب تغيير التصنيف أو البحث بكلمة أخرى</p>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="mt-8 flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/5 hidden" id="paginationUI">
+                            <button onclick="changePage(-1)"
+                                class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/5 hover:bg-ramadan-gold hover:text-ramadan-dark active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all font-bold"
+                                id="prevBtn">
+                                <i class="fas fa-chevron-right"></i>
+                                <span>السابق</span>
+                            </button>
+                            <div class="text-center">
+                                <span id="pageInfo" class="text-sm font-bold text-ramadan-gold">صفحة 1</span>
+                                <div id="totalInfo" class="text-[10px] text-gray-500 uppercase tracking-tighter mt-0.5">0 حديث متوفر</div>
+                            </div>
+                            <button onclick="changePage(1)"
+                                class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/5 hover:bg-ramadan-gold hover:text-ramadan-dark active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all font-bold"
+                                id="nextBtn">
+                                <span>التالي</span>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="footer-placeholder"></div>
+
+    <script>
+        // Global variables with persistent state for SPA
+        var currentData = currentData || [];
+        var filteredData = filteredData || [];
+        var currentPage = currentPage || 1;
+        var currentCollection = currentCollection || 'bukhari';
+        var perPage = 20;
+        var hadithViewMode = (function () { try { return localStorage.getItem('hadith_view_mode') || 'cards'; } catch (e) { return 'cards'; } })();
+        var loadingInProgress = false;
+
+        function setHadithViewMode(mode) {
+            const firstItemIdx = (currentPage - 1) * perPage;
+            hadithViewMode = mode === 'pages' ? 'pages' : 'cards';
+            try { localStorage.setItem('hadith_view_mode', hadithViewMode); } catch (e) {}
+            perPage = hadithViewMode === 'pages' ? 5 : 20;
+            currentPage = Math.max(1, Math.floor(firstItemIdx / perPage) + 1);
+            updateHadithModeUI();
+            if (filteredData.length) renderHadiths();
+        }
+        function updateHadithModeUI() {
+            perPage = hadithViewMode === 'pages' ? 5 : 20;
+            const cBtn = document.getElementById('hadithViewCards');
+            const pBtn = document.getElementById('hadithViewPages');
+            const jWrap = document.getElementById('hadithJumpWrap');
+            if (cBtn) cBtn.classList.toggle('is-active', hadithViewMode === 'cards');
+            if (pBtn) pBtn.classList.toggle('is-active', hadithViewMode === 'pages');
+            if (jWrap) jWrap.classList.toggle('hidden', hadithViewMode !== 'pages');
+        }
+        function jumpHadithPage(val) {
+            const total = Math.max(1, Math.ceil(filteredData.length / perPage));
+            const n = Math.max(1, Math.min(total, parseInt(val, 10) || 1));
+            currentPage = n;
+            renderHadiths();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateHadithModeUI();
+            initHadithPage();
+        });
+        window.addEventListener("spaPageLoaded", () => {
+            if (document.getElementById('hadithContainer')) {
+                updateHadithModeUI();
+                initHadithPage();
+            }
+        });
+
+        // SPA logic
+        (function() {
+            if (window.hadithInitApplied) return;
+            window.addEventListener('spaPageLoaded', () => {
+                if (window.location.href.includes('hadith.html')) {
+                    initHadithPage();
+                }
+            });
+            window.hadithInitApplied = true;
+        })();
+
+        async function initHadithPage() {
+            if (typeof injectNav === 'function') injectNav('hadith');
+            if (typeof injectFooter === 'function') injectFooter();
+            
+            // Set up search listener
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput && !searchInput.dataset.bound) {
+                searchInput.dataset.bound = '1';
+                searchInput.value = ''; // Reset search on fresh load
+                filteredData = currentData; currentPage = 1;
+                searchInput.addEventListener('input', (e) => {
+                    const val = (e.target.value || '').trim();
+                    clearTimeout(window.hadithSearchDelay);
+                    window.hadithSearchDelay = setTimeout(() => searchHadith(val), 400);
+                });
+            }
+
+            // Initial load
+            if (currentData.length === 0) {
+                await loadCategory(currentCollection || 'bukhari');
+            } else {
+                renderHadiths();
+            }
+        }
+
+        function logStatus(msg) {
+            // Debug details stay in the console; users get clean loading/error states.
+            console.log("Hadith System:", msg);
+        }
+
+        async function loadCategory(cat) {
+            if (loadingInProgress) return;
+            loadingInProgress = true;
+            
+            currentPage = 1;
+            
+            if (typeof NProgress !== 'undefined') NProgress.start();
+            
+            const overlay = document.getElementById('loadingOverlay');
+            const msg = document.getElementById('loadingMsg');
+            const container = document.getElementById('hadithContainer');
+            const progress = document.getElementById('progressIndicator');
+            const empty = document.getElementById('emptyState');
+
+            if (overlay) overlay.classList.remove('hidden');
+            if (container) container.classList.add('hidden');
+            if (empty) empty.classList.add('hidden');
+            if (msg) msg.innerText = "جاري الاتصال بقاعدة البيانات...";
+            
+            // Highlight active button
+            document.querySelectorAll('button[id^="btn-"]').forEach(b => {
+                b.classList.remove('active-category', 'border-ramadan-gold', 'bg-ramadan-gold/10');
+                b.querySelector('i').classList.add('text-gray-500');
+                b.querySelector('i').classList.remove('text-ramadan-gold');
+            });
+            const activeBtn = document.getElementById(`btn-${cat}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active-category', 'border-ramadan-gold', 'bg-ramadan-gold/10');
+                activeBtn.querySelector('i').classList.remove('text-gray-500');
+                activeBtn.querySelector('i').classList.add('text-ramadan-gold');
+            }
+
+            try {
+                logStatus(`Starting load for ${cat}...`);
+                const paths = [`./data/${cat}.json`, `data/${cat}.json`, `/data/${cat}.json`];
+                let response = null;
+                let usedPath = "";
+
+                for (let path of paths) {
+                    try {
+                        logStatus(`Attempting path: ${path}`);
+                        response = await fetch(path, { cache: 'default' });
+                        if (response.ok) {
+                            usedPath = path;
+                            break;
+                        }
+                    } catch (err) {
+                        logStatus(`Path ${path} error: ${err.message}`);
+                    }
+                }
+
+                if (!response || !response.ok) {
+                    logStatus("All standard paths failed, trying with cache buster...");
+                    response = await fetch(`./data/${cat}.json?v=${Date.now()}`, { cache: 'no-store' });
+                }
+
+                if (!response || !response.ok) throw new Error("Could not reach hadith data files.");
+
+                if (msg) msg.innerText = "وصلت البيانات، جاري فك التشفير (الجزء الأكبر)...";
+                if (progress) progress.innerText = "جاري المعالجة... يرجى الانتظار";
+
+                const json = await response.json();
+                
+                if (!json || !json.hadiths) throw new Error("Invalid structure in JSON file.");
+                
+                logStatus(`Loaded ${json.hadiths.length} hadiths from ${usedPath}`);
+                
+                currentCollection = cat;
+                currentData = json.hadiths;
+                filteredData = currentData;
+                
+                renderHadiths();
+                
+                if (typeof NProgress !== 'undefined') NProgress.done();
+            } catch (err) {
+                logStatus(`CRITICAL ERROR: ${err.message}`);
+                if (typeof NProgress !== 'undefined') NProgress.done();
+                if (container) {
+                    container.classList.remove('hidden');
+                    container.innerHTML = `
+                        <div class="text-center py-16 bg-red-500/5 rounded-2xl border border-red-500/20 glass-effect mt-4">
+                            <i class="fas fa-cloud-bolt text-red-500 text-5xl mb-6"></i>
+                            <h3 class="text-xl font-bold text-red-400 mb-2">فشلت عملية التحميل</h3>
+                            <p class="text-gray-400 max-w-md mx-auto mb-8 px-4">قد يكون هناك مشكلة في اتصال الإنترنت أو الملفات غير متوفرة حالياً. حاول مسح الكاش وإعادة المحاولة.</p>
+                            <div class="flex flex-wrap justify-center gap-4">
+                                <button onclick="window.location.reload()" class="px-8 py-3 bg-white/5 hover:bg-white/10 rounded-full font-bold transition-all">تحميل الصفحة بالكامل</button>
+                                <button onclick="loadCategory('${cat}')" class="px-8 py-3 bg-ramadan-gold text-ramadan-dark rounded-full font-bold shadow-lg shadow-ramadan-gold/20 active:scale-95 transition-all">إعادة المحاولة</button>
+                            </div>
+                        </div>`;
+                }
+            } finally {
+                loadingInProgress = false;
+                if (overlay) overlay.classList.add('hidden');
+            }
+        }
+
+        function renderHadiths() {
+            const container = document.getElementById('hadithContainer');
+            const pagination = document.getElementById('paginationUI');
+            const empty = document.getElementById('emptyState');
+            
+            if (!container) return;
+            
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            if (filteredData.length === 0) {
+                if (empty) empty.classList.remove('hidden');
+                if (pagination) pagination.classList.add('hidden');
+                return;
+            }
+
+            if (empty) empty.classList.add('hidden');
+            if (pagination) {
+                const hidePag = hadithViewMode === 'pages';
+                pagination.classList.toggle('hidden', hidePag);
+                pagination.style.display = hidePag ? 'none' : 'flex';
+            }
+
+            const start = (currentPage - 1) * perPage;
+            const end = start + perPage;
+            const slice = filteredData.slice(start, end);
+
+            function splitIsnad(fullText) {
+                const raw = String(fullText || '');
+                const idx = raw.indexOf('«');
+                if (idx > 90 && idx < raw.length - 15) {
+                    return { isnad: raw.slice(0, idx).trim(), matn: raw.slice(idx).trim() };
+                }
+                const colonIdx = raw.search(/:\s*"|:\s*«/);
+                if (colonIdx > 90 && colonIdx < raw.length - 15) {
+                    return { isnad: raw.slice(0, colonIdx + 1).trim(), matn: raw.slice(colonIdx + 1).trim() };
+                }
+                return { isnad: '', matn: raw };
+            }
+
+            const collName = currentCollection === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم';
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / perPage));
+            const iconShare = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+            const iconCopy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+            const iconSparkle = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M19 3v4M21 5h-4"/></svg>';
+            const isPages = hadithViewMode === 'pages';
+
+            const renderItemInner = (h, globalIdx) => {
+                const hNum = h.hadithnumber || h.hadith_number || '—';
+                const parts = splitIsnad(h.text);
+                const bookmarked = isHadithBookmarked(currentCollection, hNum);
+                return `
+                    <div class="hadith-card-head">
+                        <span class="hadith-chip hadith-chip-src">${collName}</span>
+                        <span class="hadith-chip hadith-chip-num">حديث ${escapeHtml(String(hNum))}</span>
+                    </div>
+                    ${parts.isnad ? `
+                        <details class="hadith-isnad-details">
+                            <summary class="hadith-isnad-toggle">عرض السند</summary>
+                            <p class="hadith-isnad-text">${escapeHtml(parts.isnad)}</p>
+                        </details>
+                    ` : ''}
+                    <div class="hadith-body font-amiri">${escapeHtml(parts.matn)}</div>
+                    <div class="hadith-actions">
+                        <button type="button" onclick="handleHadithShare(${globalIdx})" class="hadith-act-btn" aria-label="مشاركة" title="مشاركة">
+                            ${iconShare}
+                        </button>
+                        <button type="button" onclick="handleHadithBookmark(${globalIdx})" class="hadith-act-btn${bookmarked ? ' is-saved' : ''}" id="bm-hadith-${currentCollection}-${hNum}" aria-label="حفظ في المفضلة" title="حفظ في المفضلة">
+                            <i class="${bookmarked ? 'fas fa-heart text-red-500' : 'far fa-heart'}"></i>
+                        </button>
+                        <button type="button" onclick="handleHadithCopy(${globalIdx})" class="hadith-act-btn" aria-label="نسخ الحديث" title="نسخ الحديث">
+                            ${iconCopy}
+                        </button>
+                        <button type="button" onclick="handleHadithExplain(${globalIdx})" class="hadith-ai-btn">
+                            ${iconSparkle}
+                            <span>اشرح بالذكاء الاصطناعي</span>
+                        </button>
+                    </div>
+                `;
+            };
+
+            if (isPages) {
+                const sheet = document.createElement('div');
+                sheet.className = 'hadith-page-sheet';
+                sheet.setAttribute('data-ai-explain', '1');
+                sheet.innerHTML = `<div class="hadith-page-head"><span>${collName}</span><span>صفحة ${currentPage.toLocaleString('ar-EG')} من ${totalPages.toLocaleString('ar-EG')}</span></div>`;
+                slice.forEach((h, idx) => {
+                    const globalIdx = start + idx;
+                    const row = document.createElement('article');
+                    row.className = 'hadith-page-item';
+                    row.setAttribute('data-ai-explain', '1');
+                    row.setAttribute('data-social-share', '1');
+                    row.innerHTML = renderItemInner(h, globalIdx);
+                    sheet.appendChild(row);
+                });
+                const foot = document.createElement('div');
+                foot.className = 'moshaf-page-foot';
+                foot.innerHTML = `
+                    <button type="button" class="moshaf-page-btn" onclick="changePage(-1)" ${currentPage <= 1 ? 'disabled' : ''}>السابق</button>
+                    <span class="moshaf-page-num">${currentPage} / ${totalPages}</span>
+                    <button type="button" class="moshaf-page-btn" onclick="changePage(1)" ${currentPage >= totalPages ? 'disabled' : ''}>التالي</button>
+                `;
+                sheet.appendChild(foot);
+                container.appendChild(sheet);
+            } else {
+                slice.forEach((h, idx) => {
+                    const globalIdx = start + idx;
+                    const card = document.createElement('article');
+                    card.className = "hadith-card glass-effect";
+                    card.setAttribute('data-ai-explain', '1');
+                    card.setAttribute('data-social-share', '1');
+                    card.innerHTML = renderItemInner(h, globalIdx);
+                    container.appendChild(card);
+                });
+            }
+
+            const jInp = document.getElementById('hadithJumpInput');
+            if (jInp) { jInp.value = currentPage; jInp.max = totalPages; }
+
+            const countEl = document.getElementById('hadithSearchCount');
+            if (countEl) countEl.textContent = filteredData.length.toLocaleString('ar-EG') + ' حديث';
+            updateHadithPaginationUI();
+        }
+
+        function handleHadithShare(idx) {
+            const h = filteredData[idx];
+            if (!h) return;
+            const hNum = h.hadithnumber || h.hadith_number || 'N/A';
+            const collName = currentCollection === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم';
+            if (typeof showShareOptions === 'function') {
+                showShareOptions(h.text, `${collName} - رقم الحديث: ${hNum}`);
+            } else {
+                navigator.clipboard.writeText(`${h.text}\n\n[المصدر: ${collName} - رقم: ${hNum}]`);
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم نسخ نص الحديث للهاتف', showConfirmButton: false, timer: 2000 });
+            }
+        }
+
+        function handleHadithBookmark(idx) {
+            const h = filteredData[idx];
+            if (!h) return;
+            const hNum = h.hadithnumber || h.hadith_number || 'N/A';
+            toggleHadithBookmark(currentCollection, hNum, h.text);
+        }
+
+        function handleHadithCopy(idx) {
+            const h = filteredData[idx];
+            if (!h) return;
+            const hNum = h.hadithnumber || h.hadith_number || '—';
+            const collName = currentCollection === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم';
+            const full = `${h.text}\n— ${collName} (حديث ${hNum})`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(full).then(() => {
+                    if (window.Swal) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم نسخ الحديث', showConfirmButton: false, timer: 1600, background: '#160227', color: '#fff' });
+                }).catch(() => {});
+            }
+        }
+
+        function handleHadithExplain(idx) {
+            const h = filteredData[idx];
+            if (!h) return;
+            const hNum = h.hadithnumber || h.hadith_number || '—';
+            const collName = currentCollection === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم';
+            if (window.RamadanAIChat && typeof window.RamadanAIChat.explain === 'function') {
+                window.RamadanAIChat.explain('hadith', h.text, `${collName} — حديث ${hNum}`);
+            }
+        }
+
+        function updateHadithPaginationUI() {
+            const pi = document.getElementById('pageInfo');
+            const ti = document.getElementById('totalInfo');
+            const pb = document.getElementById('prevBtn');
+            const nb = document.getElementById('nextBtn');
+            
+            const totalPages = Math.ceil(filteredData.length / perPage);
+            const totalCount = filteredData.length;
+            
+            const pagination = document.getElementById('paginationUI');
+            if (pagination) {
+                const hidePag = hadithViewMode === 'pages' || totalCount === 0;
+                pagination.classList.toggle('hidden', hidePag);
+                pagination.style.display = hidePag ? 'none' : 'flex';
+            }
+            if (pi) pi.textContent = `الصفحة ${totalPages === 0 ? 0 : currentPage} من ${totalPages}`;
+            if (ti) ti.textContent = `${totalCount.toLocaleString('ar-EG')} حديث متوفر في البحث`;
+            if (pb) pb.disabled = currentPage <= 1;
+            if (nb) nb.disabled = currentPage >= totalPages || totalPages === 0;
+        }
+
+        function changePage(delta) {
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / perPage));
+            currentPage = Math.max(1, Math.min(totalPages, currentPage + delta));
+            renderHadiths();
+            if (hadithViewMode === 'pages') {
+                const topEl = document.getElementById('hadithContainer');
+                if (topEl) topEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function searchHadith(q) {
+            if (!q || q.length < 2) {
+                filteredData = currentData;
+            } else {
+                const query = typeof normalizeArabic === 'function' ? normalizeArabic(q) : q.toLowerCase();
+                filteredData = currentData.filter(h => {
+                    if (!h._norm) h._norm = typeof normalizeArabic === 'function' ? normalizeArabic(h.text || '') : (h.text || '').toLowerCase();
+                    return h._norm.includes(query);
+                });
+            }
+            currentPage = 1;
+            renderHadiths();
+        }
+
+        // Bookmark Utils
+        function getHadithBookmarks() {
+            try { return JSON.parse(localStorage.getItem('ramadan_bookmarks') || '[]'); } catch(e) { return []; }
+        }
+
+        function isHadithBookmarked(coll, num) {
+            return getHadithBookmarks().some(b => b.type === 'hadith' && b.collection === coll && String(b.id) === String(num));
+        }
+
+        function toggleHadithBookmark(coll, num, text) {
+            let bookmarks = getHadithBookmarks();
+            const index = bookmarks.findIndex(b => b.type === 'hadith' && b.collection === coll && String(b.id) === String(num));
+            const btn = document.getElementById(`bm-hadith-${coll}-${num}`);
+            const icon = btn ? btn.querySelector('i') : null;
+
+            if (index > -1) {
+                bookmarks.splice(index, 1);
+                if (icon) icon.className = 'far fa-heart text-lg';
+            } else {
+                bookmarks.push({ 
+                    type: 'hadith', collection: coll, id: num, 
+                    collectionName: coll === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم', 
+                    text: text 
+                });
+                if (icon) icon.className = 'fas fa-heart text-lg text-red-500 scale-110';
+            }
+            localStorage.setItem('ramadan_bookmarks', JSON.stringify(bookmarks));
+        }
+    </script>
+    <div id="global-player"></div>
+    <style>
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-slide-up { animation: slideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .text-shadow { text-shadow: 0 0 15px rgba(165, 221, 251, 0.3); }
+    </style>
+</body>
+
+</html>

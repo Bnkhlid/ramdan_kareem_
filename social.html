@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>رمضان كريم | الرسائل والأصدقاء</title>
+    <meta name="description" content="ضيف صحابك بالـID وابعتوا لبعض آيات وأحاديث كل يوم وخلوا ستريك الشات يكبر" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#220135" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رمضان كريم">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/share-utils.js?v=nafha57"></script>
+    <script src="js/main.js?v=nafha57"></script>
+    <script src="js/notifications.js?v=nafha57"></script>
+    <script src="js/ai-config.js?v=nafha57"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <link rel="stylesheet" href="css/style.css?v=nafha57">
+    <link rel="stylesheet" href="css/social.css?v=nafha57">
+</head>
+
+<body class="bg-ramadan-dark text-white font-tajawal">
+    <div id="nav-placeholder"></div>
+    <div id="page-content-wrapper">
+        <main class="social-page">
+            <div class="social-head">
+                <div>
+                    <h2 class="social-title">الرسائل والأصدقاء</h2>
+                    <div class="social-sub">ضيف صحابك بالـID، وابعتوا لبعض آية أو حديث كل يوم عشان الستريك يكبر</div>
+                </div>
+            </div>
+            <div id="socialRoot">
+                <div class="social-card social-empty">جاري تحميل بروفايلك…</div>
+            </div>
+        </main>
+    </div>
+    <div id="footer-placeholder"></div>
+    <script src="js/ai-chat.js?v=nafha57"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            injectNav('social');
+            injectFooter();
+        });
+    </script>
+</body>
+
+</html>
